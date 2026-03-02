@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenex — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #080810; --deep: #0d0d1a; --navy: #0f1535; --indigo: #2d3a8c;
+    --violet: #4a3f8f; --accent: #7c6fd4; --gray: #8a8a9a; --muted: #3a3a52;
+    --silver: #c4c4d4; --white: #f0f0f8; --border: rgba(255,255,255,0.06);
+    --gold: #d4a843; --green: #6fcf97; --error: #e07070; --admin: #c084fc;
+  }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; background: var(--deep); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; transition: transform 0.3s; }
+  .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border); }
+  .logo-text { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; letter-spacing: 0.25em; text-transform: uppercase; text-decoration: none; color: var(--white); display: block; }
+  .admin-badge { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 8px; background: rgba(192,132,252,0.1); border: 1px solid rgba(192,132,252,0.25); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--admin); }
+  .sidebar-section { padding: 20px 16px 6px; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin: 2px 8px; border-radius: 3px; font-size: 13px; color: var(--gray); cursor: pointer; transition: all 0.2s; text-decoration: none; }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--silver); }
+  .nav-item.active { background: rgba(192,132,252,0.1); color: var(--white); }
+  .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+  .sidebar-footer { margin-top: auto; padding: 16px; border-top: 1px solid var(--border); }
+  .admin-user { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .admin-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--admin), var(--violet)); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .sidebar-overlay { visibility: hidden; opacity: 0; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 49; transition: all 0.3s; }
+  .sidebar-overlay.open { visibility: visible; opacity: 1; }
+
+  /* MAIN */
+  .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; }
+  .topbar { padding: 18px 36px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: rgba(8,8,16,0.9); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 40; }
+  .topbar h1 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; }
+  .topbar-sub { font-size: 11px; color: var(--gray); margin-top: 2px; }
+  .exit-btn { padding: 8px 16px; background: transparent; border: 1px solid var(--border); color: var(--gray); font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+  .exit-btn:hover { border-color: var(--accent); color: var(--white); }
+  .content { padding: 28px 36px; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat-card { background: var(--deep); border: 1px solid var(--border); padding: 18px 20px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; opacity: 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); transition: opacity 0.3s; }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-label { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; line-height: 1; }
+  .stat-delta { font-size: 10px; margin-top: 4px; }
+  .stat-delta.up { color: var(--green); }
+  .stat-delta.down { color: var(--error); }
+
+  /* PAGE TABS */
+  .page-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; scrollbar-width: none; }
+  .page-tabs::-webkit-scrollbar { display: none; }
+  .page-tab { padding: 11px 20px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; transition: all 0.2s; margin-bottom: -1px; }
+  .page-tab:hover { color: var(--silver); }
+  .page-tab.active { color: var(--white); border-bottom-color: var(--admin); }
+
+  /* SECTION HEADER */
+  .sec-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .sec-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; background: var(--accent); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: var(--violet); }
+  .btn-sm { padding: 6px 12px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; font-family: 'DM Sans', sans-serif; border: 1px solid; transition: all 0.2s; }
+  .btn-sm.edit { color: var(--accent); border-color: rgba(124,111,212,0.3); background: transparent; }
+  .btn-sm.edit:hover { background: rgba(124,111,212,0.08); }
+  .btn-sm.del { color: var(--error); border-color: rgba(224,112,112,0.3); background: transparent; }
+  .btn-sm.del:hover { background: rgba(224,112,112,0.06); }
+  .btn-sm.save { color: var(--green); border-color: rgba(111,207,151,0.3); background: transparent; }
+  .btn-sm.save:hover { background: rgba(111,207,151,0.06); }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; background: var(--deep); border: 1px solid var(--border); }
+  .data-table th { text-align: left; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 300; white-space: nowrap; }
+  .data-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--silver); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.015); }
+
+  /* STORE PRODUCT GRID */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .product-card { background: var(--deep); border: 1px solid var(--border); padding: 18px; transition: border-color 0.2s; }
+  .product-card:hover { border-color: rgba(124,111,212,0.25); }
+  .prod-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .prod-type { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
+  .prod-type.digital { color: var(--accent); border-color: rgba(124,111,212,0.3); }
+  .prod-type.physical { color: var(--gold); border-color: rgba(212,168,67,0.3); }
+  .prod-actions { display: flex; gap: 6px; }
+  .prod-name { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 400; margin-bottom: 4px; }
+  .prod-price { font-size: 13px; color: var(--green); margin-bottom: 8px; }
+  .prod-stock { font-size: 11px; color: var(--muted); }
+  .prod-stock span { color: var(--silver); }
+
+  /* USER TABLE */
+  .user-avatar-sm { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: 'Cormorant Garamond', serif; flex-shrink: 0; }
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+  .plan-pill { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
+  .plan-pill.pro { color: var(--gold); border-color: rgba(212,168,67,0.3); background: rgba(212,168,67,0.06); }
+  .plan-pill.free { color: var(--muted); border-color: var(--muted); }
+  .rank-pill { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; }
+
+  /* CHALLENGE CARDS */
+  .challenge-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .challenge-admin-card { background: var(--deep); border: 1px solid var(--border); padding: 18px; }
+  .cha-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .cha-type { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
+  .cha-actions { display: flex; gap: 6px; }
+  .cha-title { font-family: 'Cormorant Garamond', serif; font-size: 17px; margin-bottom: 5px; }
+  .cha-desc { font-size: 12px; color: var(--gray); line-height: 1.5; margin-bottom: 10px; }
+  .cha-meta { display: flex; gap: 12px; font-size: 11px; color: var(--muted); }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--deep); border: 1px solid var(--border); padding: 8px 12px; flex: 1; max-width: 280px; transition: border-color 0.2s; }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-input { background: transparent; border: none; outline: none; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 300; width: 100%; }
+  .search-input::placeholder { color: var(--muted); }
+  .filter-select { background: var(--deep); border: 1px solid var(--border); padding: 7px 28px 7px 10px; color: var(--silver); font-family: 'DM Sans', sans-serif; font-size: 11px; outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+  .filter-select option { background: #0d0d1a; }
+
+  /* STATUS */
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .status-dot.active { background: var(--green); }
+  .status-dot.inactive { background: var(--muted); }
+  .status-dot.banned { background: var(--error); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--deep); border: 1px solid rgba(192,132,252,0.2); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; animation: mIn 0.2s ease; }
+  @keyframes mIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; }
+  .modal-close { width: 30px; height: 30px; border: 1px solid var(--border); background: transparent; color: var(--gray); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { border-color: var(--accent); color: var(--white); }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .form-group { margin-bottom: 15px; }
+  .form-label { display: block; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .form-input, .form-select, .form-textarea { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 10px 13px; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 300; outline: none; transition: border-color 0.2s; appearance: none; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--admin); }
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  .form-select option { background: #0d0d1a; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-cancel { padding: 8px 16px; background: transparent; border: 1px solid var(--border); color: var(--gray); font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+  .btn-save-modal { padding: 8px 20px; background: var(--admin); border: none; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s; }
+  .btn-save-modal:hover { opacity: 0.85; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--deep); border: 1px solid rgba(111,207,151,0.3); padding: 12px 18px; font-size: 12px; color: var(--silver); z-index: 500; transform: translateY(60px); opacity: 0; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* MOBILE */
+  .mobile-menu-btn { display: none; position: fixed; top: 16px; left: 16px; z-index: 100; width: 40px; height: 40px; background: var(--deep); border: 1px solid var(--border); color: var(--white); font-size: 18px; cursor: pointer; align-items: center; justify-content: center; }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-logo { padding-left: 60px; }
+    .main { margin-left: 0; }
+    .mobile-menu-btn { display: flex; }
+    .topbar { padding: 14px 16px 14px 60px; }
+    .content { padding: 20px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .product-grid { grid-template-columns: 1fr; }
+    .challenge-admin-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .data-table th:nth-child(4), .data-table td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <a href="index.html" class="logo-text">Serenex</a>
+    <div class="admin-badge">⚙ Admin Panel</div>
+  </div>
+  <div class="sidebar-section">Overview</div>
+  <a class="nav-item active" onclick="setTab('overview',this)"><span class="nav-icon">◈</span> Dashboard</a>
+  <div class="sidebar-section">Manage</div>
+  <a class="nav-item" onclick="setTab('store',this)"><span class="nav-icon">🛒</span> Store & Products</a>
+  <a class="nav-item" onclick="setTab('users',this)"><span class="nav-icon">👥</span> Users</a>
+  <a class="nav-item" onclick="setTab('challenges',this)"><span class="nav-icon">◉</span> Challenges</a>
+  <a class="nav-item" onclick="setTab('orders',this)"><span class="nav-icon">📦</span> Orders</a>
+  <a class="nav-item" onclick="setTab('deals',this)"><span class="nav-icon">◑</span> Brand Deals</a>
+  <div class="sidebar-section">Settings</div>
+  <a class="nav-item" href="index.html"><span class="nav-icon">←</span> Back to Site</a>
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">A</div>
+      <div><div style="font-size:12px;color:var(--silver)">Admin</div><div style="font-size:10px;color:var(--admin)">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="topbarTitle">Dashboard Overview</h1>
+      <div class="topbar-sub" id="topbarSub">Platform-wide stats and activity</div>
+    </div>
+    <a href="index.html" class="exit-btn">← Back to Site</a>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value" style="color:var(--accent)" id="statUsers">0</div><div class="stat-delta up" id="statUsersD">↑ 0 this week</div></div>
+        <div class="stat-card"><div class="stat-label">Store Orders</div><div class="stat-value" style="color:var(--green)" id="statOrders">0</div><div class="stat-delta up">↑ 3 today</div></div>
+        <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" style="color:var(--gold)" id="statRevenue">$0</div><div class="stat-delta up">↑ $240 this week</div></div>
+        <div class="stat-card"><div class="stat-label">Active Challenges</div><div class="stat-value" id="statChallenges">7</div><div class="stat-delta up">2 ending soon</div></div>
+        <div class="stat-card"><div class="stat-label">Brand Deals</div><div class="stat-value">6</div><div class="stat-delta up">↑ 2 new</div></div>
+      </div>
+
+      <div class="sec-header"><div class="sec-title">Recent Registrations</div></div>
+      <table class="data-table" id="recentUsersTable">
+        <thead><tr><th>User</th><th>Type</th><th>Plan</th><th>Joined</th><th>Status</th></tr></thead>
+        <tbody id="recentUsersBody"></tbody>
+      </table>
+    </div>
+
+    <!-- STORE -->
+    <div id="tab-store" style="display:none">
+      <div class="sec-header">
+        <div class="sec-title">Products</div>
+        <button class="btn-primary" onclick="openProductModal()">+ Add Product</button>
+      </div>
+      <div class="filter-bar">
+        <div class="search-box"><input type="text" class="search-input" placeholder="Search products..." oninput="filterProducts(this.value)"></div>
+        <select class="filter-select" onchange="filterProductsByType(this.value)">
+          <option value="">All Types</option>
+          <option value="digital">Digital</option>
+          <option value="physical">Physical</option>
+        </select>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- USERS -->
+    <div id="tab-users" style="display:none">
+      <div class="sec-header"><div class="sec-title">All Users</div></div>
+      <div class="filter-bar">
+        <div class="search-box"><input type="text" class="search-input" placeholder="Search users..." oninput="filterUsers(this.value)"></div>
+        <select class="filter-select" onchange="filterUsersByType(this.value)">
+          <option value="">All Types</option>
+          <option value="creator">Creators</option>
+          <option value="brand">Brands</option>
+        </select>
+        <select class="filter-select" onchange="filterUsersByPlan(this.value)">
+          <option value="">All Plans</option>
+          <option value="pro">Pro</option>
+          <option value="free">Free</option>
+        </select>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>User</th><th>Type</th><th>Plan</th><th>Joined</th><th>Rank / XP</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+
+    <!-- CHALLENGES -->
+    <div id="tab-challenges" style="display:none">
+      <div class="sec-header">
+        <div class="sec-title">Challenges</div>
+        <button class="btn-primary" onclick="openChallengeModal()">+ Add Challenge</button>
+      </div>
+      <div class="challenge-admin-grid" id="challengeAdminGrid"></div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="tab-orders" style="display:none">
+      <div class="sec-header"><div class="sec-title">Store Orders</div></div>
+      <table class="data-table">
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+
+    <!-- DEALS -->
+    <div id="tab-deals" style="display:none">
+      <div class="sec-header"><div class="sec-title">Brand Deals</div></div>
+      <table class="data-table">
+        <thead><tr><th>Brand</th><th>Deal</th><th>Budget</th><th>Applicants</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="dealsBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</main>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="productModalTitle">Add Product</div>
+      <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Product Name</label>
+          <input type="text" class="form-input" id="pName" placeholder="e.g. TikTok Preset Pack">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select" id="pType">
+            <option value="digital">Digital</option>
+            <option value="physical">Physical</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price ($)</label>
+          <input type="number" class="form-input" id="pPrice" placeholder="29">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Original Price ($) <span style="color:var(--muted);font-size:9px">(for strikethrough)</span></label>
+          <input type="number" class="form-input" id="pOriginal" placeholder="49">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="pCategory">
+          <option>Presets & Filters</option><option>Courses & Guides</option>
+          <option>Equipment</option><option>Software & Tools</option>
+          <option>Creator Merch</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="pDesc" placeholder="Describe what's included..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Stock / Quantity <span style="color:var(--muted);font-size:9px">(0 = unlimited)</span></label>
+          <input type="number" class="form-input" id="pStock" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emoji / Icon</label>
+          <input type="text" class="form-input" id="pEmoji" placeholder="🎨">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="display:flex;align-items:center;gap:10px;padding-top:20px">
+          <input type="checkbox" id="pBestseller" style="width:14px;height:14px;accent-color:var(--gold)">
+          <label for="pBestseller" style="font-size:12px;color:var(--gray)">Mark as Bestseller</label>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:10px;padding-top:20px">
+          <input type="checkbox" id="pFeatured" style="width:14px;height:14px;accent-color:var(--admin)">
+          <label for="pFeatured" style="font-size:12px;color:var(--gray)">Feature on Store</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('productModal')">Cancel</button>
+      <button class="btn-save-modal" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHALLENGE MODAL -->
+<div class="modal-overlay" id="challengeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="challengeModalTitle">Add Challenge</div>
+      <button class="modal-close" onclick="closeModal('challengeModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Challenge Title</label>
+          <input type="text" class="form-input" id="cTitle" placeholder="e.g. Spring Content Surge">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select" id="cType">
+            <option value="content">Content</option>
+            <option value="writing">Writing</option>
+            <option value="community">Community</option>
+            <option value="brand">Brand</option>
+            <option value="serenex">Serenex</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Group</label>
+          <select class="form-select" id="cGroup">
+            <option value="core">Core (Permanent)</option>
+            <option value="monthly">Monthly</option>
+            <option value="seasonal">Seasonal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emoji / Icon</label>
+          <input type="text" class="form-input" id="cIcon" placeholder="🎯">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="cDesc" placeholder="What must creators do to complete this challenge?"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Goal (number)</label>
+          <input type="number" class="form-input" id="cGoal" placeholder="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">XP Reward</label>
+          <input type="number" class="form-input" id="cXP" placeholder="300">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deadline <span style="color:var(--muted);font-size:9px">(leave blank for no deadline)</span></label>
+        <input type="date" class="form-input" id="cDeadline">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('challengeModal')">Cancel</button>
+      <button class="btn-save-modal" onclick="saveChallenge()">Save Challenge</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg">Saved!</span></div>
+
+<script>
+  // DATA
+  let products = JSON.parse(localStorage.getItem('serenex_admin_products') || JSON.stringify([
+    { id: 'p1', name: 'TikTok Preset Pack', type: 'digital', price: 29, original: 49, category: 'Presets & Filters', desc: '50 cinematic TikTok presets', stock: 0, emoji: '🎨', bestseller: true, featured: true },
+    { id: 'p2', name: 'Creator Masterclass', type: 'digital', price: 79, original: 120, category: 'Courses & Guides', desc: '6-hour video course on growing from 0', stock: 0, emoji: '🎓', bestseller: true, featured: true },
+    { id: 'p3', name: 'Writing for the Internet', type: 'digital', price: 59, original: 89, category: 'Courses & Guides', desc: 'Writing guide for newsletters and articles', stock: 0, emoji: '✍️', bestseller: false, featured: false },
+    { id: 'p4', name: 'IG Filter Bundle', type: 'digital', price: 19, original: 35, category: 'Presets & Filters', desc: '30 Instagram story filters', stock: 0, emoji: '✨', bestseller: false, featured: false },
+    { id: 'p5', name: 'Caption Formula Guide', type: 'digital', price: 15, original: 25, category: 'Courses & Guides', desc: 'Templates for captions that convert', stock: 0, emoji: '📝', bestseller: false, featured: false },
+    { id: 'p6', name: 'Wireless Creator Mic', type: 'physical', price: 89, original: 129, category: 'Equipment', desc: 'Pro wireless lapel mic for creators', stock: 24, emoji: '🎙️', bestseller: false, featured: false },
+    { id: 'p7', name: 'Creator Hoodie', type: 'physical', price: 65, original: 65, category: 'Creator Merch', desc: 'Serenex embroidered hoodie', stock: 47, emoji: '👕', bestseller: false, featured: false },
+  ]));
+
+  let challenges = JSON.parse(localStorage.getItem('serenex_admin_challenges') || JSON.stringify([
+    { id: 'ch1', title: 'Spring Content Surge', type: 'content', group: 'seasonal', icon: '🌸', desc: 'Post 10 pieces of spring-themed content across TikTok or Instagram.', goal: 10, xp: 600, deadline: '2026-03-31' },
+    { id: 'ch2', title: '7-Day Posting Streak', type: 'content', group: 'monthly', icon: '🎥', desc: 'Post content for 7 consecutive days without missing a day.', goal: 7, xp: 300, deadline: '2026-03-01' },
+    { id: 'ch3', title: 'Content Machine', type: 'content', group: 'core', icon: '📱', desc: 'Post 50 pieces of content in total across any platform.', goal: 50, xp: 800, deadline: '' },
+    { id: 'ch4', title: 'AI Apprentice', type: 'serenex', group: 'core', icon: '🧠', desc: 'Use AI feedback on 10 pieces of content.', goal: 10, xp: 400, deadline: '' },
+    { id: 'ch5', title: 'Brand Partner', type: 'brand', group: 'core', icon: '🏆', desc: 'Complete 3 successful brand collaborations through Serenex.', goal: 3, xp: 1200, deadline: '' },
+  ]));
+
+  let users = JSON.parse(localStorage.getItem('serenex_admin_users') || JSON.stringify([
+    { id: 'u1', name: 'Alex Creator', email: 'alex@email.com', type: 'creator', plan: 'pro', rank: 'Gold', xp: 3480, joined: '2026-02-10', status: 'active', color: '#2d3a8c' },
+    { id: 'u2', name: 'Zara Mensah', email: 'zara@email.com', type: 'creator', plan: 'pro', rank: 'Platinum', xp: 9820, joined: '2026-01-22', status: 'active', color: '#3d1a2a' },
+    { id: 'u3', name: 'Luxe Skincare', email: 'brand@luxe.com', type: 'brand', plan: 'pro', rank: '—', xp: 0, joined: '2026-02-01', status: 'active', color: '#2a3d1a' },
+    { id: 'u4', name: 'Kai Thompson', email: 'kai@email.com', type: 'creator', plan: 'free', rank: 'Platinum', xp: 8450, joined: '2026-01-15', status: 'active', color: '#1a3d2c' },
+    { id: 'u5', name: 'Nova Apparel', email: 'hello@nova.com', type: 'brand', plan: 'free', rank: '—', xp: 0, joined: '2026-02-18', status: 'active', color: '#3d2a1a' },
+  ]));
+
+  let orders = JSON.parse(localStorage.getItem('serenex_orders') || JSON.stringify([
+    { id: 'ORD-001', customer: 'Alex Creator', product: 'Creator Masterclass', amount: 79, date: '2026-02-28', status: 'completed' },
+    { id: 'ORD-002', customer: 'Zara Mensah', product: 'TikTok Preset Pack', amount: 29, date: '2026-02-27', status: 'completed' },
+    { id: 'ORD-003', customer: 'Kai Thompson', product: 'Wireless Creator Mic', amount: 89, date: '2026-02-26', status: 'shipped' },
+  ]));
+
+  // Register any new user from auth
+  const authUser = JSON.parse(localStorage.getItem('serenex_user') || '{}');
+  if (authUser.email && !users.find(u => u.email === authUser.email)) {
+    users.push({ id: 'u' + Date.now(), name: authUser.name || authUser.email, email: authUser.email, type: 'creator', plan: authUser.plan || 'free', rank: 'Bronze', xp: 0, joined: new Date().toISOString().slice(0, 10), status: 'active', color: '#2d3a8c' });
+    localStorage.setItem('serenex_admin_users', JSON.stringify(users));
+  }
+
+  let activeTab = 'overview';
+  let editingProductId = null;
+  let editingChallengeId = null;
+  let productFilter = '';
+  let productTypeFilter = '';
+  let userFilter = '';
+  let userTypeFilter = '';
+  let userPlanFilter = '';
+
+  function setTab(tab, el) {
+    activeTab = tab;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    ['overview','store','users','challenges','orders','deals'].forEach(t => {
+      const el = document.getElementById('tab-' + t);
+      if (el) el.style.display = t === tab ? 'block' : 'none';
+    });
+    const titles = { overview: ['Dashboard Overview', 'Platform-wide stats and activity'], store: ['Store & Products', 'Manage your creator store inventory'], users: ['Users', 'All registered creators and brands'], challenges: ['Challenges', 'Create and manage creator challenges'], orders: ['Orders', 'All store purchases'], deals: ['Brand Deals', 'All marketplace listings'] };
+    if (titles[tab]) {
+      document.getElementById('topbarTitle').textContent = titles[tab][0];
+      document.getElementById('topbarSub').textContent = titles[tab][1];
+    }
+    if (tab === 'store') renderProducts();
+    if (tab === 'users') renderUsers();
+    if (tab === 'challenges') renderChallenges();
+    if (tab === 'orders') renderOrders();
+    if (tab === 'deals') renderDeals();
+    if (tab === 'overview') renderOverview();
+  }
+
+  function renderOverview() {
+    const newUsers = users.filter(u => {
+      const d = new Date(u.joined);
+      const week = new Date(); week.setDate(week.getDate() - 7);
+      return d > week;
+    }).length;
+    const revenue = orders.reduce((s, o) => s + o.amount, 0);
+    document.getElementById('statUsers').textContent = users.length;
+    document.getElementById('statUsersD').textContent = `↑ ${newUsers} this week`;
+    document.getElementById('statOrders').textContent = orders.length;
+    document.getElementById('statRevenue').textContent = '$' + revenue.toLocaleString();
+    document.getElementById('statChallenges').textContent = challenges.length;
+    const colors = ['#2d3a8c','#3d1a2a','#2a3d1a','#1a3d2c','#3d2a1a'];
+    document.getElementById('recentUsersBody').innerHTML = users.slice(-5).reverse().map((u, i) => `
+      <tr>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:${u.color}30;border:1px solid ${u.color}50;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'Cormorant Garamond',serif;color:${u.color}">${u.name.charAt(0)}</div>
+          <div><div style="font-size:12px;color:var(--white)">${u.name}</div><div style="font-size:10px;color:var(--muted)">${u.email}</div></div>
+        </div></td>
+        <td style="text-transform:capitalize">${u.type}</td>
+        <td><span class="plan-pill ${u.plan}">${u.plan.toUpperCase()}</span></td>
+        <td style="color:var(--muted);font-size:11px">${u.joined}</td>
+        <td><span class="status-dot ${u.status}"></span>${u.status}</td>
+      </tr>`).join('');
+  }
+
+  function renderProducts(filter = productFilter, typeF = productTypeFilter) {
+    const filtered = products.filter(p =>
+      (!filter || p.name.toLowerCase().includes(filter.toLowerCase())) &&
+      (!typeF || p.type === typeF)
+    );
+    document.getElementById('productGrid').innerHTML = filtered.map(p => `
+      <div class="product-card">
+        <div class="prod-top">
+          <span class="prod-type ${p.type}">${p.type}</span>
+          <div class="prod-actions">
+            <button class="btn-sm edit" onclick="editProduct('${p.id}')">Edit</button>
+            <button class="btn-sm del" onclick="deleteProduct('${p.id}')">Del</button>
+          </div>
+        </div>
+        <div class="prod-name">${p.emoji || '📦'} ${p.name}</div>
+        <div class="prod-price">$${p.price}${p.original > p.price ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px">$${p.original}</span>` : ''}</div>
+        <div class="prod-stock">${p.type === 'physical' ? `Stock: <span>${p.stock}</span>` : '<span style="color:var(--green)">∞ Unlimited</span>'} ${p.bestseller ? '· <span style="color:var(--gold)">Bestseller</span>' : ''} ${p.featured ? '· <span style="color:var(--admin)">Featured</span>' : ''}</div>
+      </div>`).join('');
+  }
+
+  function filterProducts(q) { productFilter = q; renderProducts(); }
+  function filterProductsByType(t) { productTypeFilter = t; renderProducts(); }
+
+  function renderUsers() {
+    const filtered = users.filter(u =>
+      (!userFilter || u.name.toLowerCase().includes(userFilter.toLowerCase()) || u.email.toLowerCase().includes(userFilter.toLowerCase())) &&
+      (!userTypeFilter || u.type === userTypeFilter) &&
+      (!userPlanFilter || u.plan === userPlanFilter)
+    );
+    document.getElementById('usersBody').innerHTML = filtered.map(u => `
+      <tr>
+        <td><div class="user-cell">
+          <div class="user-avatar-sm" style="background:${u.color}20;border:1px solid ${u.color}40;color:${u.color}">${u.name.charAt(0)}</div>
+          <div><div style="font-size:12px;color:var(--white)">${u.name}</div><div style="font-size:10px;color:var(--muted)">${u.email}</div></div>
+        </div></td>
+        <td style="text-transform:capitalize;font-size:12px">${u.type}</td>
+        <td><span class="plan-pill ${u.plan}">${u.plan.toUpperCase()}</span></td>
+        <td style="color:var(--muted);font-size:11px">${u.joined}</td>
+        <td style="font-size:12px">${u.rank !== '—' ? `${u.rank} · ${u.xp.toLocaleString()} XP` : '—'}</td>
+        <td><span class="status-dot ${u.status}"></span><span style="font-size:12px">${u.status}</span></td>
+        <td><div style="display:flex;gap:6px">
+          <button class="btn-sm edit" onclick="toggleUserPlan('${u.id}')">Toggle Plan</button>
+          <button class="btn-sm del" onclick="banUser('${u.id}')">Ban</button>
+        </div></td>
+      </tr>`).join('');
+  }
+
+  function filterUsers(q) { userFilter = q; renderUsers(); }
+  function filterUsersByType(t) { userTypeFilter = t; renderUsers(); }
+  function filterUsersByPlan(t) { userPlanFilter = t; renderUsers(); }
+
+  function toggleUserPlan(id) {
+    const u = users.find(u => u.id === id);
+    if (!u) return;
+    u.plan = u.plan === 'free' ? 'pro' : 'free';
+    localStorage.setItem('serenex_admin_users', JSON.stringify(users));
+    renderUsers();
+    showToast(`${u.name} switched to ${u.plan.toUpperCase()}`);
+  }
+
+  function banUser(id) {
+    const u = users.find(u => u.id === id);
+    if (!u) return;
+    u.status = u.status === 'active' ? 'banned' : 'active';
+    localStorage.setItem('serenex_admin_users', JSON.stringify(users));
+    renderUsers();
+    showToast(`${u.name} ${u.status === 'banned' ? 'banned' : 'unbanned'}`);
+  }
+
+  function renderChallenges() {
+    const typeColor = { content: 'var(--accent)', writing: 'var(--platinum)', community: 'var(--green)', brand: 'var(--gold)', serenex: 'var(--admin)' };
+    document.getElementById('challengeAdminGrid').innerHTML = challenges.map(c => `
+      <div class="challenge-admin-card">
+        <div class="cha-top">
+          <span class="cha-type" style="color:${typeColor[c.type]||'var(--accent)'};border-color:${typeColor[c.type]||'var(--accent)'}30">${c.type}</span>
+          <div class="cha-actions">
+            <button class="btn-sm edit" onclick="editChallenge('${c.id}')">Edit</button>
+            <button class="btn-sm del" onclick="deleteChallenge('${c.id}')">Del</button>
+          </div>
+        </div>
+        <div class="cha-title">${c.icon} ${c.title}</div>
+        <div class="cha-desc">${c.desc}</div>
+        <div class="cha-meta">
+          <span>Goal: ${c.goal}</span>
+          <span style="color:var(--gold)">+${c.xp} XP</span>
+          <span style="text-transform:capitalize">${c.group}</span>
+          ${c.deadline ? `<span>Ends ${c.deadline}</span>` : '<span>No deadline</span>'}
+        </div>
+      </div>`).join('');
+  }
+
+  function renderOrders() {
+    const statusColors = { completed: 'var(--green)', shipped: 'var(--gold)', pending: 'var(--accent)', refunded: 'var(--error)' };
+    document.getElementById('ordersBody').innerHTML = orders.map(o => `
+      <tr>
+        <td style="font-size:11px;color:var(--muted);font-family:'Cormorant Garamond',serif">${o.id}</td>
+        <td>${o.customer}</td>
+        <td style="color:var(--gray)">${o.product}</td>
+        <td style="color:var(--green);font-family:'Cormorant Garamond',serif;font-size:18px">$${o.amount}</td>
+        <td style="color:var(--muted);font-size:11px">${o.date}</td>
+        <td><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:${statusColors[o.status]}">${o.status}</span></td>
+      </tr>`).join('');
+    // Also pull new orders from localStorage
+    const storeOrders = JSON.parse(localStorage.getItem('serenex_store_orders') || '[]');
+    storeOrders.forEach(o => {
+      document.getElementById('ordersBody').innerHTML += `
+        <tr>
+          <td style="font-size:11px;color:var(--muted);font-family:'Cormorant Garamond',serif">${o.id}</td>
+          <td>${o.customer}</td>
+          <td style="color:var(--gray)">${o.items.map(i=>i.name).join(', ')}</td>
+          <td style="color:var(--green);font-family:'Cormorant Garamond',serif;font-size:18px">$${o.total}</td>
+          <td style="color:var(--muted);font-size:11px">${o.date}</td>
+          <td><span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--green)">${o.status}</span></td>
+        </tr>`;
+    });
+  }
+
+  function renderDeals() {
+    const deals = [
+      { brand: 'Luxe Skincare', deal: 'Summer glow campaign', budget: '$800', applicants: 14, status: 'active' },
+      { brand: 'Nova Apparel', deal: 'Spring collection drop', budget: '$1,200', applicants: 8, status: 'active' },
+      { brand: 'Acore Fitness', deal: 'Supplement review', budget: '$600', applicants: 5, status: 'active' },
+      { brand: 'Byte Finance', deal: 'Finance app feature', budget: '$2,000', applicants: 3, status: 'active' },
+    ];
+    document.getElementById('dealsBody').innerHTML = deals.map(d => `
+      <tr>
+        <td style="color:var(--white)">${d.brand}</td>
+        <td style="color:var(--gray);font-size:12px">${d.deal}</td>
+        <td style="color:var(--green);font-family:'Cormorant Garamond',serif;font-size:18px">${d.budget}</td>
+        <td>${d.applicants}</td>
+        <td><span class="status-dot active"></span>Live</td>
+        <td><button class="btn-sm del" onclick="showToast('Deal removed')">Remove</button></td>
+      </tr>`).join('');
+  }
+
+  // PRODUCT MODAL
+  function openProductModal(id = null) {
+    editingProductId = id;
+    const p = id ? products.find(p => p.id === id) : null;
+    document.getElementById('productModalTitle').textContent = p ? 'Edit Product' : 'Add Product';
+    document.getElementById('pName').value = p ? p.name : '';
+    document.getElementById('pType').value = p ? p.type : 'digital';
+    document.getElementById('pPrice').value = p ? p.price : '';
+    document.getElementById('pOriginal').value = p ? p.original : '';
+    document.getElementById('pCategory').value = p ? p.category : 'Presets & Filters';
+    document.getElementById('pDesc').value = p ? p.desc : '';
+    document.getElementById('pStock').value = p ? p.stock : 0;
+    document.getElementById('pEmoji').value = p ? p.emoji : '';
+    document.getElementById('pBestseller').checked = p ? p.bestseller : false;
+    document.getElementById('pFeatured').checked = p ? p.featured : false;
+    document.getElementById('productModal').classList.add('open');
+  }
+
+  function editProduct(id) { openProductModal(id); }
+
+  function saveProduct() {
+    const data = {
+      id: editingProductId || 'p' + Date.now(),
+      name: document.getElementById('pName').value.trim(),
+      type: document.getElementById('pType').value,
+      price: parseFloat(document.getElementById('pPrice').value) || 0,
+      original: parseFloat(document.getElementById('pOriginal').value) || parseFloat(document.getElementById('pPrice').value) || 0,
+      category: document.getElementById('pCategory').value,
+      desc: document.getElementById('pDesc').value,
+      stock: parseInt(document.getElementById('pStock').value) || 0,
+      emoji: document.getElementById('pEmoji').value || '📦',
+      bestseller: document.getElementById('pBestseller').checked,
+      featured: document.getElementById('pFeatured').checked,
+    };
+    if (!data.name) { document.getElementById('pName').focus(); return; }
+    if (editingProductId) {
+      const idx = products.findIndex(p => p.id === editingProductId);
+      if (idx !== -1) products[idx] = data;
+    } else {
+      products.push(data);
+    }
+    localStorage.setItem('serenex_admin_products', JSON.stringify(products));
+    closeModal('productModal');
+    renderProducts();
+    showToast('Product saved ✓');
+  }
+
+  function deleteProduct(id) {
+    products = products.filter(p => p.id !== id);
+    localStorage.setItem('serenex_admin_products', JSON.stringify(products));
+    renderProducts();
+    showToast('Product deleted');
+  }
+
+  // CHALLENGE MODAL
+  function openChallengeModal(id = null) {
+    editingChallengeId = id;
+    const c = id ? challenges.find(c => c.id === id) : null;
+    document.getElementById('challengeModalTitle').textContent = c ? 'Edit Challenge' : 'Add Challenge';
+    document.getElementById('cTitle').value = c ? c.title : '';
+    document.getElementById('cType').value = c ? c.type : 'content';
+    document.getElementById('cGroup').value = c ? c.group : 'core';
+    document.getElementById('cIcon').value = c ? c.icon : '';
+    document.getElementById('cDesc').value = c ? c.desc : '';
+    document.getElementById('cGoal').value = c ? c.goal : '';
+    document.getElementById('cXP').value = c ? c.xp : '';
+    document.getElementById('cDeadline').value = c ? c.deadline : '';
+    document.getElementById('challengeModal').classList.add('open');
+  }
+
+  function editChallenge(id) { openChallengeModal(id); }
+
+  function saveChallenge() {
+    const data = {
+      id: editingChallengeId || 'ch' + Date.now(),
+      title: document.getElementById('cTitle').value.trim(),
+      type: document.getElementById('cType').value,
+      group: document.getElementById('cGroup').value,
+      icon: document.getElementById('cIcon').value || '🎯',
+      desc: document.getElementById('cDesc').value,
+      goal: parseInt(document.getElementById('cGoal').value) || 1,
+      xp: parseInt(document.getElementById('cXP').value) || 100,
+      deadline: document.getElementById('cDeadline').value,
+    };
+    if (!data.title) { document.getElementById('cTitle').focus(); return; }
+    if (editingChallengeId) {
+      const idx = challenges.findIndex(c => c.id === editingChallengeId);
+      if (idx !== -1) challenges[idx] = data;
+    } else {
+      challenges.push(data);
+    }
+    localStorage.setItem('serenex_admin_challenges', JSON.stringify(challenges));
+    closeModal('challengeModal');
+    renderChallenges();
+    showToast('Challenge saved ✓');
+  }
+
+  function deleteChallenge(id) {
+    challenges = challenges.filter(c => c.id !== id);
+    localStorage.setItem('serenex_admin_challenges', JSON.stringify(challenges));
+    renderChallenges();
+    showToast('Challenge deleted');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); }));
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+
+  renderOverview();
+</script>
+</body>
+</html>

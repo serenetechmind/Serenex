@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenex — Brand Sign Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #080810; --deep: #0d0d1a; --navy: #0f1535; --indigo: #2d3a8c;
+    --violet: #4a3f8f; --accent: #7c6fd4; --gray: #8a8a9a; --muted: #3a3a52;
+    --silver: #c4c4d4; --white: #f0f0f8; --border: rgba(255,255,255,0.06);
+    --gold: #d4a843; --green: #6fcf97; --error: #e07070;
+  }
+  body {
+    background: var(--black); color: var(--white);
+    font-family: 'DM Sans', sans-serif; font-weight: 300;
+    min-height: 100vh; display: flex; overflow: hidden;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    width: 45%; background: var(--deep);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 48px; position: relative; overflow: hidden;
+  }
+  .left-panel::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(60,40,10,0.35) 0%, rgba(100,70,20,0.15) 50%, transparent 100%);
+    pointer-events: none;
+  }
+  .left-panel::after {
+    content: '';
+    position: absolute; bottom: -80px; left: -80px;
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, rgba(212,168,67,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(212,168,67,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(212,168,67,0.03) 1px, transparent 1px);
+    background-size: 48px 48px; pointer-events: none;
+  }
+
+  .left-logo {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px;
+    font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase;
+    position: relative; z-index: 1; margin-bottom: auto;
+    text-decoration: none; color: var(--white);
+  }
+
+  .left-content { position: relative; z-index: 1; }
+  .left-eyebrow { font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .left-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(30px, 3vw, 46px); font-weight: 300; line-height: 1.1; margin-bottom: 16px; }
+  .left-title em { font-style: italic; color: var(--gold); }
+  .left-sub { font-size: 14px; color: var(--gray); line-height: 1.8; margin-bottom: 32px; }
+
+  .social-proof { display: flex; flex-direction: column; gap: 12px; }
+  .proof-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--silver); }
+  .proof-check { width: 20px; height: 20px; border-radius: 50%; background: rgba(212,168,67,0.1); border: 1px solid rgba(212,168,67,0.3); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--gold); flex-shrink: 0; }
+
+  .platform-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
+  .pstat { background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 14px; }
+  .pstat-value { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; color: var(--gold); }
+  .pstat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 40px 48px; overflow-y: auto;
+  }
+  .auth-box { width: 100%; max-width: 440px; }
+
+  /* TABS */
+  .auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+  .auth-tab { flex: 1; padding: 12px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; margin-bottom: -1px; }
+  .auth-tab.active { color: var(--white); border-bottom-color: var(--gold); }
+
+  .auth-heading { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; margin-bottom: 6px; }
+  .auth-sub { font-size: 13px; color: var(--gray); margin-bottom: 28px; }
+
+  /* SOCIAL AUTH */
+  .social-btns { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .social-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: transparent; border: 1px solid var(--border); color: var(--silver); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 300; cursor: pointer; transition: all 0.2s; }
+  .social-btn:hover { border-color: rgba(212,168,67,0.3); background: rgba(212,168,67,0.04); color: var(--white); }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .divider span { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+  /* FORM */
+  .form-group { margin-bottom: 15px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-label { display: block; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    padding: 11px 14px; color: var(--white); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 300; outline: none; transition: border-color 0.2s; appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
+  .form-input.error { border-color: var(--error); }
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+  .form-select option { background: #0d0d1a; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  /* BUDGET RANGE */
+  .budget-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .budget-chip { padding: 9px 10px; border: 1px solid var(--border); text-align: center; font-size: 11px; color: var(--gray); cursor: pointer; transition: all 0.2s; }
+  .budget-chip:hover { border-color: rgba(212,168,67,0.3); }
+  .budget-chip.selected { border-color: var(--gold); background: rgba(212,168,67,0.08); color: var(--gold); }
+
+  /* PLATFORMS */
+  .platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .platform-check { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; }
+  .platform-check:hover { border-color: rgba(212,168,67,0.3); }
+  .platform-check.selected { border-color: var(--gold); background: rgba(212,168,67,0.06); }
+  .platform-check input { display: none; }
+  .platform-label { font-size: 12px; color: var(--gray); }
+  .platform-check.selected .platform-label { color: var(--white); }
+
+  /* TERMS */
+  .terms-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
+  .checkbox { width: 16px; height: 16px; border: 1px solid var(--border); background: transparent; cursor: pointer; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .checkbox.checked { background: var(--gold); border-color: var(--gold); }
+  .checkbox-check { font-size: 10px; color: var(--black); display: none; }
+  .checkbox.checked .checkbox-check { display: block; }
+  .terms-text { font-size: 12px; color: var(--gray); line-height: 1.6; }
+  .terms-text a { color: var(--gold); text-decoration: none; }
+
+  /* SUBMIT */
+  .btn-submit { width: 100%; padding: 14px; background: var(--gold); color: var(--black); border: none; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s; margin-bottom: 16px; font-weight: 500; }
+  .btn-submit:hover { opacity: 0.88; }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-submit .spinner { width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.2); border-top-color: var(--black); border-radius: 50%; animation: spin 0.7s linear infinite; display: none; margin: 0 auto; }
+  .btn-submit.loading .btn-label { display: none; }
+  .btn-submit.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .switch-auth { text-align: center; font-size: 13px; color: var(--gray); }
+  .switch-auth a { color: var(--gold); text-decoration: none; cursor: pointer; }
+
+  .creator-link { text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .creator-link a { color: var(--silver); text-decoration: none; transition: color 0.2s; }
+  .creator-link a:hover { color: var(--white); }
+
+  /* SUCCESS */
+  .success-state { text-align: center; padding: 40px 20px; display: none; }
+  .success-icon { font-size: 48px; margin-bottom: 16px; }
+  .success-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; margin-bottom: 10px; }
+  .success-sub { font-size: 13px; color: var(--gray); line-height: 1.7; margin-bottom: 24px; }
+  .btn-enter { display: inline-block; padding: 14px 32px; background: var(--gold); color: var(--black); text-decoration: none; font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500; transition: opacity 0.2s; }
+  .btn-enter:hover { opacity: 0.88; }
+
+  /* STEP INDICATOR */
+  .step-indicator { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: background 0.3s; }
+  .step-dot.active { background: var(--gold); }
+  .step-dot.done { background: var(--green); }
+  .step-line { flex: 1; height: 1px; background: var(--border); }
+
+  @media (max-width: 768px) {
+    body { flex-direction: column; overflow: auto; }
+    .left-panel { width: 100%; padding: 32px 24px 40px; }
+    .left-content .social-proof { display: none; }
+    .platform-stats { display: none; }
+    .right-panel { padding: 32px 24px; }
+    .form-row { grid-template-columns: 1fr; }
+    .budget-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left-panel">
+  <div class="grid-bg"></div>
+  <a href="index.html" class="left-logo">Serenex</a>
+  <div class="left-content">
+    <div class="left-eyebrow">For Brands</div>
+    <h1 class="left-title">Reach creators who<br><em>actually convert</em></h1>
+    <p class="left-sub">Connect with vetted TikTok and Instagram creators who are built for brand collaborations. Post a campaign, review applicants, and hire in days.</p>
+    <div class="social-proof">
+      <div class="proof-item"><div class="proof-check">✓</div>Post campaigns and receive applications fast</div>
+      <div class="proof-item"><div class="proof-check">✓</div>Filter by niche, platform, and follower count</div>
+      <div class="proof-item"><div class="proof-check">✓</div>AI-powered creator fit scoring per applicant</div>
+      <div class="proof-item"><div class="proof-check">✓</div>Direct message creators through Serenex Chat</div>
+      <div class="proof-item"><div class="proof-check">✓</div>Full campaign analytics dashboard</div>
+    </div>
+    <div class="platform-stats">
+      <div class="pstat"><div class="pstat-value">2.4K</div><div class="pstat-label">Active Creators</div></div>
+      <div class="pstat"><div class="pstat-value">48h</div><div class="pstat-label">Avg. First Applicant</div></div>
+      <div class="pstat"><div class="pstat-value">94%</div><div class="pstat-label">Satisfaction Rate</div></div>
+      <div class="pstat"><div class="pstat-value">$0</div><div class="pstat-label">To Post a Campaign</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right-panel">
+  <div class="auth-box">
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="signupTab" onclick="setTab('signup')">Sign Up</button>
+      <button class="auth-tab" id="loginTab" onclick="setTab('login')">Log In</button>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-state" id="successState">
+      <div class="success-icon">🏢</div>
+      <div class="success-title">Brand Account Ready</div>
+      <div class="success-sub">Your brand dashboard is set up. Start posting campaigns and connecting with creators.</div>
+      <a href="serenex-brand-deals-brand.html" class="btn-enter">Go to Brand Dashboard</a>
+    </div>
+
+    <!-- SIGN UP — STEP 1: Company Info -->
+    <div id="signupForm">
+
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="dot3"></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="step1">
+        <div class="auth-heading">Company details</div>
+        <div class="auth-sub">Tell us about your brand so creators know who they're working with.</div>
+
+        <div class="social-btns">
+          <button class="social-btn" onclick="socialAuth()"><span>G</span> Continue with Google</button>
+        </div>
+        <div class="divider"><span>or continue with email</span></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" id="b-fname" placeholder="Jordan">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" id="b-lname" placeholder="Smith">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Email</label>
+          <input type="email" class="form-input" id="b-email" placeholder="jordan@yourbrand.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand / Company Name</label>
+          <input type="text" class="form-input" id="b-company" placeholder="e.g. Luxe Skincare">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Industry</label>
+            <select class="form-select" id="b-industry">
+              <option value="">Select...</option>
+              <option>Beauty & Skincare</option><option>Fashion & Apparel</option>
+              <option>Fitness & Wellness</option><option>Food & Beverage</option>
+              <option>Tech & Software</option><option>Travel & Hospitality</option>
+              <option>Finance & Fintech</option><option>Gaming & Entertainment</option>
+              <option>Home & Lifestyle</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company Size</label>
+            <select class="form-select" id="b-size">
+              <option value="">Select...</option>
+              <option>1–10 (Startup)</option><option>11–50</option>
+              <option>51–200</option><option>201–1000</option><option>1000+</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="b-password" placeholder="Create a strong password">
+        </div>
+        <button class="btn-submit" onclick="goStep2()">
+          <div class="spinner"></div>
+          <span class="btn-label">Continue →</span>
+        </button>
+        <div class="switch-auth">Already have an account? <a onclick="setTab('login')">Log in</a></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="step2" style="display:none">
+        <div class="auth-heading">Campaign preferences</div>
+        <div class="auth-sub">Help us match you with the right creators from day one.</div>
+
+        <div class="form-group">
+          <label class="form-label">Platforms You Want to Run Campaigns On</label>
+          <div class="platform-grid">
+            <div class="platform-check" onclick="togglePlatform(this,'TikTok')"><input type="checkbox"><span class="platform-label">♪ TikTok</span></div>
+            <div class="platform-check" onclick="togglePlatform(this,'Instagram')"><input type="checkbox"><span class="platform-label">◎ Instagram</span></div>
+            <div class="platform-check" onclick="togglePlatform(this,'YouTube')"><input type="checkbox"><span class="platform-label">▶ YouTube</span></div>
+            <div class="platform-check" onclick="togglePlatform(this,'Substack')"><input type="checkbox"><span class="platform-label">✦ Substack</span></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Typical Budget Per Campaign</label>
+          <div class="budget-grid">
+            <div class="budget-chip" onclick="selectBudget(this)">Under $500</div>
+            <div class="budget-chip" onclick="selectBudget(this)">$500–$1K</div>
+            <div class="budget-chip" onclick="selectBudget(this)">$1K–$5K</div>
+            <div class="budget-chip" onclick="selectBudget(this)">$5K–$20K</div>
+            <div class="budget-chip" onclick="selectBudget(this)">$20K+</div>
+            <div class="budget-chip" onclick="selectBudget(this)">Varies</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Creator Audience Size You're Targeting</label>
+          <select class="form-select" id="b-audienceSize">
+            <option value="">No preference</option>
+            <option>Nano (1K–10K)</option><option>Micro (10K–100K)</option>
+            <option>Mid-tier (100K–500K)</option><option>Macro (500K+)</option>
+            <option>Mix of all sizes</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">How Many Campaigns Do You Plan to Run Per Month?</label>
+          <select class="form-select" id="b-frequency">
+            <option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="btn-submit" style="background:transparent;border:1px solid var(--border);color:var(--gray);font-weight:300;flex:0 0 auto;width:auto;padding:14px 20px" onclick="goStep1()">← Back</button>
+          <button class="btn-submit" style="flex:1" onclick="goStep3()">
+            <div class="spinner"></div>
+            <span class="btn-label">Continue →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="step3" style="display:none">
+        <div class="auth-heading">Final details</div>
+        <div class="auth-sub">Last step — then your dashboard is ready.</div>
+
+        <div class="form-group">
+          <label class="form-label">Brand Website</label>
+          <input type="text" class="form-input" id="b-website" placeholder="https://yourbrand.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand Instagram Handle <span style="color:var(--muted);font-size:11px">(optional)</span></label>
+          <input type="text" class="form-input" id="b-instagram" placeholder="@yourbrand">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tell Creators About Your Brand</label>
+          <textarea class="form-textarea" id="b-bio" placeholder="A short description of what your brand does and the kind of collaborations you're looking for..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">How Did You Hear About Serenex?</label>
+          <select class="form-select" id="b-source">
+            <option>Social media</option><option>A creator recommended it</option>
+            <option>Search engine</option><option>A colleague</option><option>Other</option>
+          </select>
+        </div>
+
+        <div class="terms-row">
+          <div class="checkbox" id="termsCheck" onclick="toggleTerms()"><span class="checkbox-check">✓</span></div>
+          <div class="terms-text">I agree to Serenex's <a href="#">Terms of Service</a>, <a href="#">Brand Guidelines</a>, and <a href="#">Privacy Policy</a>. I confirm I am authorised to create campaigns on behalf of this brand.</div>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="btn-submit" style="background:transparent;border:1px solid var(--border);color:var(--gray);font-weight:300;flex:0 0 auto;width:auto;padding:14px 20px" onclick="goStep2()">← Back</button>
+          <button class="btn-submit" style="flex:1" id="finalBtn" onclick="handleSignup()">
+            <div class="spinner"></div>
+            <span class="btn-label">Create Brand Account</span>
+          </button>
+        </div>
+        <div class="switch-auth" style="margin-top:14px">Already have an account? <a onclick="setTab('login')">Log in</a></div>
+      </div>
+
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" style="display:none">
+      <div class="auth-heading">Welcome back</div>
+      <div class="auth-sub">Sign in to your brand dashboard.</div>
+
+      <div class="social-btns">
+        <button class="social-btn" onclick="socialAuth()"><span>G</span> Continue with Google</button>
+      </div>
+      <div class="divider"><span>or sign in with email</span></div>
+
+      <div class="form-group">
+        <label class="form-label">Work Email</label>
+        <input type="email" class="form-input" id="li-email" placeholder="jordan@yourbrand.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="li-password" placeholder="Your password">
+        <div style="text-align:right;margin-top:5px"><a href="#" style="color:var(--gold);text-decoration:none;font-size:12px">Forgot password?</a></div>
+      </div>
+
+      <button class="btn-submit" id="loginBtn" onclick="handleLogin()">
+        <div class="spinner"></div>
+        <span class="btn-label">Sign In to Dashboard</span>
+      </button>
+      <div class="switch-auth">Don't have a brand account? <a onclick="setTab('signup')">Sign up</a></div>
+    </div>
+
+    <div class="creator-link">Are you a creator? <a href="auth-creator.html">Sign up as a creator →</a></div>
+
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+  let termsAccepted = false;
+  let selectedPlatforms = [];
+  let selectedBudget = '';
+
+  function setTab(tab) {
+    document.getElementById('signupTab').classList.toggle('active', tab === 'signup');
+    document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+    document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  }
+
+  function updateDots(step) {
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+    }
+  }
+
+  function goStep2() {
+    const fname = document.getElementById('b-fname').value.trim();
+    const email = document.getElementById('b-email').value.trim();
+    const company = document.getElementById('b-company').value.trim();
+    if (!fname || !email || !company) {
+      if (!fname) document.getElementById('b-fname').classList.add('error');
+      if (!email) document.getElementById('b-email').classList.add('error');
+      if (!company) document.getElementById('b-company').classList.add('error');
+      return;
+    }
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+    currentStep = 2; updateDots(2);
+  }
+
+  function goStep1() {
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step1').style.display = 'block';
+    currentStep = 1; updateDots(1);
+  }
+
+  function goStep3() {
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step3').style.display = 'block';
+    currentStep = 3; updateDots(3);
+  }
+
+  function goStep2FromStep3() {
+    document.getElementById('step3').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+    currentStep = 2; updateDots(2);
+  }
+
+  // override back button in step 3
+  document.addEventListener('DOMContentLoaded', () => {
+    const backBtns = document.querySelectorAll('#step3 .btn-submit:first-child');
+    if (backBtns[0]) backBtns[0].onclick = goStep2FromStep3;
+  });
+
+  function togglePlatform(el, platform) {
+    el.classList.toggle('selected');
+    if (el.classList.contains('selected')) { if (!selectedPlatforms.includes(platform)) selectedPlatforms.push(platform); }
+    else { selectedPlatforms = selectedPlatforms.filter(p => p !== platform); }
+  }
+
+  function selectBudget(el) {
+    document.querySelectorAll('.budget-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedBudget = el.textContent;
+  }
+
+  function toggleTerms() {
+    termsAccepted = !termsAccepted;
+    document.getElementById('termsCheck').classList.toggle('checked', termsAccepted);
+  }
+
+  function socialAuth() { showSuccess(); }
+
+  function handleSignup() {
+    if (!termsAccepted) {
+      document.getElementById('termsCheck').style.borderColor = 'var(--error)';
+      setTimeout(() => document.getElementById('termsCheck').style.borderColor = '', 1500);
+      return;
+    }
+    const btn = document.getElementById('finalBtn');
+    btn.classList.add('loading'); btn.disabled = true;
+    localStorage.setItem('serenex_brand', JSON.stringify({
+      company: document.getElementById('b-company').value,
+      email: document.getElementById('b-email').value,
+      industry: document.getElementById('b-industry').value,
+      platforms: selectedPlatforms, budget: selectedBudget, type: 'brand'
+    }));
+    setTimeout(() => { btn.classList.remove('loading'); btn.disabled = false; showSuccess(); }, 1400);
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('li-email').value.trim();
+    const password = document.getElementById('li-password').value;
+    if (!email || !password) {
+      if (!email) document.getElementById('li-email').classList.add('error');
+      if (!password) document.getElementById('li-password').classList.add('error');
+      return;
+    }
+    const btn = document.getElementById('loginBtn');
+    btn.classList.add('loading'); btn.disabled = true;
+    localStorage.setItem('serenex_brand', JSON.stringify({ email, type: 'brand' }));
+    setTimeout(() => { btn.classList.remove('loading'); btn.disabled = false; showSuccess(); }, 1200);
+  }
+
+  function showSuccess() {
+    document.getElementById('signupForm').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('successState').style.display = 'block';
+  }
+
+  document.querySelectorAll('.form-input').forEach(el => {
+    el.addEventListener('focus', () => el.classList.remove('error'));
+  });
+</script>
+</body>
+</html>

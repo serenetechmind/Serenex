@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenex — Creator Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #080810;
+    --deep: #0d0d1a;
+    --navy: #0f1535;
+    --indigo: #2d3a8c;
+    --violet: #4a3f8f;
+    --accent: #7c6fd4;
+    --gray: #8a8a9a;
+    --muted: #3a3a52;
+    --silver: #c4c4d4;
+    --white: #f0f0f8;
+    --border: rgba(255,255,255,0.06);
+    --gold: #d4a843;
+    --green: #6fcf97;
+  }
+
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; background: var(--deep); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; transition: transform 0.3s ease; }
+  .sidebar-logo { padding: 28px 24px 24px; border-bottom: 1px solid var(--border); font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; letter-spacing: 0.25em; text-transform: uppercase; }
+  .sidebar-section { padding: 24px 16px 8px; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin: 2px 8px; border-radius: 3px; font-size: 13px; color: var(--gray); cursor: pointer; transition: all 0.2s; text-decoration: none; }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--silver); }
+  .nav-item.active { background: rgba(124,111,212,0.12); color: var(--white); }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; opacity: 0.8; }
+  .sidebar-footer { margin-top: auto; padding: 20px 16px; border-top: 1px solid var(--border); }
+  .user-badge { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--indigo), var(--violet)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-family: 'Cormorant Garamond', serif; flex-shrink: 0; }
+  .user-name { font-size: 13px; color: var(--silver); }
+  .user-plan { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+  .sidebar-overlay { visibility: hidden; opacity: 0; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 49; transition: opacity 0.3s ease, visibility 0.3s ease; }
+  .sidebar-overlay.open { visibility: visible; opacity: 1; }
+
+  /* MAIN */
+  .main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* TOPBAR */
+  .topbar { padding: 20px 40px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: rgba(8,8,16,0.8); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 40; }
+  .topbar-left h1 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; }
+  .topbar-left p { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .topbar-right { display: flex; gap: 12px; align-items: center; }
+
+  .cart-btn { display: flex; align-items: center; gap: 8px; padding: 9px 18px; background: transparent; border: 1px solid var(--border); color: var(--silver); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; position: relative; }
+  .cart-btn:hover { border-color: var(--accent); color: var(--white); }
+  .cart-count { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; background: var(--accent); border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 500; }
+
+  .content { padding: 0; flex: 1; }
+
+  /* HERO BANNER */
+  .store-hero {
+    padding: 48px 40px;
+    background: linear-gradient(135deg, rgba(26,42,108,0.4) 0%, rgba(74,63,143,0.2) 50%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .store-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(124,111,212,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(124,111,212,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-inner { position: relative; z-index: 1; max-width: 600px; }
+  .hero-eyebrow { font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 52px); font-weight: 300; line-height: 1.1; margin-bottom: 14px; }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-sub { font-size: 14px; color: var(--gray); line-height: 1.7; }
+
+  /* MAIN CONTENT */
+  .store-body { padding: 32px 40px; }
+
+  /* CATEGORY TABS */
+  .store-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 32px; overflow-x: auto; scrollbar-width: none; }
+  .store-tabs::-webkit-scrollbar { display: none; }
+  .store-tab { padding: 12px 20px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; transition: all 0.2s; margin-bottom: -1px; }
+  .store-tab:hover { color: var(--silver); }
+  .store-tab.active { color: var(--white); border-bottom-color: var(--accent); }
+
+  /* FILTERS ROW */
+  .store-filters { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--deep); border: 1px solid var(--border); padding: 9px 14px; flex: 1; max-width: 300px; transition: border-color 0.2s; }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-input { background: transparent; border: none; outline: none; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 300; width: 100%; }
+  .search-input::placeholder { color: var(--muted); }
+  .filter-select { background: var(--deep); border: 1px solid var(--border); padding: 8px 32px 8px 12px; color: var(--silver); font-family: 'DM Sans', sans-serif; font-size: 12px; outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+  .filter-select option { background: #0d0d1a; }
+
+  /* FEATURED BANNER */
+  .featured-banner {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px;
+  }
+  .featured-item {
+    background: var(--deep); border: 1px solid var(--border);
+    padding: 28px; position: relative; overflow: hidden; cursor: pointer;
+    transition: all 0.3s;
+  }
+  .featured-item:hover { border-color: rgba(124,111,212,0.4); transform: translateY(-2px); }
+  .featured-item.digital { border-color: rgba(124,111,212,0.2); }
+  .featured-item.physical { border-color: rgba(212,168,67,0.2); }
+  .featured-item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; }
+  .featured-item.digital::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .featured-item.physical::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .featured-tag { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; padding: 3px 10px; border: 1px solid; margin-bottom: 14px; display: inline-block; }
+  .featured-tag.digital { color: var(--accent); border-color: rgba(124,111,212,0.4); }
+  .featured-tag.physical { color: var(--gold); border-color: rgba(212,168,67,0.4); }
+  .featured-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; margin-bottom: 8px; }
+  .featured-desc { font-size: 13px; color: var(--gray); line-height: 1.6; margin-bottom: 20px; }
+  .featured-price { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--white); margin-bottom: 16px; }
+  .featured-price span { font-size: 14px; color: var(--gray); font-family: 'DM Sans', sans-serif; }
+
+  /* PRODUCT GRID */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; margin-top: 36px; }
+  .section-header:first-child { margin-top: 0; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; }
+  .section-count { font-size: 11px; color: var(--muted); }
+
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-bottom: 40px; }
+
+  .product-card { background: var(--deep); border: 1px solid var(--border); cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+  .product-card:hover { border-color: rgba(124,111,212,0.35); transform: translateY(-3px); }
+
+  .product-img {
+    width: 100%; height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; position: relative; overflow: hidden;
+  }
+  .product-img.digital-bg { background: linear-gradient(135deg, rgba(26,42,108,0.6), rgba(74,63,143,0.4)); }
+  .product-img.physical-bg { background: linear-gradient(135deg, rgba(60,40,10,0.6), rgba(100,70,20,0.4)); }
+
+  .product-type-tag { position: absolute; top: 10px; left: 10px; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
+  .product-type-tag.digital { color: var(--accent); border-color: rgba(124,111,212,0.4); background: rgba(8,8,16,0.7); }
+  .product-type-tag.physical { color: var(--gold); border-color: rgba(212,168,67,0.4); background: rgba(8,8,16,0.7); }
+
+  .bestseller-tag { position: absolute; top: 10px; right: 10px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; color: var(--green); border: 1px solid rgba(111,207,151,0.4); background: rgba(8,8,16,0.7); }
+
+  .product-body { padding: 16px; }
+  .product-category { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .product-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 400; margin-bottom: 6px; line-height: 1.3; }
+  .product-desc { font-size: 12px; color: var(--gray); line-height: 1.6; margin-bottom: 12px; }
+  .product-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .stars { color: var(--gold); font-size: 11px; }
+  .rating-count { font-size: 11px; color: var(--muted); }
+
+  .product-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); }
+  .product-price { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; color: var(--white); }
+  .product-price .original { font-size: 13px; color: var(--muted); text-decoration: line-through; margin-left: 6px; font-family: 'DM Sans', sans-serif; }
+  .btn-add { padding: 7px 16px; background: var(--accent); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-add:hover { background: var(--violet); }
+  .btn-add.added { background: rgba(111,207,151,0.15); color: var(--green); border: 1px solid rgba(111,207,151,0.3); cursor: default; }
+
+  /* CART SIDEBAR */
+  .cart-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 360px; background: var(--deep); border-left: 1px solid var(--border); z-index: 300; transform: translateX(100%); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+  .cart-panel.open { transform: translateX(0); }
+  .cart-overlay { visibility: hidden; opacity: 0; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 299; transition: all 0.3s; }
+  .cart-overlay.open { visibility: visible; opacity: 1; }
+  .cart-header { padding: 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .cart-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; }
+  .cart-close { width: 32px; height: 32px; border: 1px solid var(--border); background: transparent; color: var(--gray); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .cart-close:hover { border-color: var(--accent); color: var(--white); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+  .cart-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .cart-item-icon { width: 44px; height: 44px; background: rgba(124,111,212,0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 13px; color: var(--white); margin-bottom: 4px; }
+  .cart-item-price { font-size: 12px; color: var(--accent); }
+  .cart-item-remove { font-size: 11px; color: var(--muted); background: none; border: none; cursor: pointer; transition: color 0.2s; }
+  .cart-item-remove:hover { color: #e07070; }
+  .cart-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .cart-empty-icon { font-size: 32px; margin-bottom: 12px; }
+  .cart-footer { padding: 20px; border-top: 1px solid var(--border); }
+  .cart-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .cart-total-label { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); }
+  .cart-total-value { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; }
+  .btn-checkout { width: 100%; padding: 14px; background: var(--accent); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-checkout:hover { background: var(--violet); }
+
+  /* PRODUCT DETAIL MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--deep); border: 1px solid rgba(124,111,212,0.2); width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.25s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { padding: 24px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; }
+  .modal-close { width: 32px; height: 32px; border: 1px solid var(--border); background: transparent; color: var(--gray); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .modal-close:hover { border-color: var(--accent); color: var(--white); }
+  .modal-body { padding: 28px; }
+  .product-detail-img { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; font-size: 56px; margin-bottom: 24px; }
+  .product-detail-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .detail-chip { background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 12px 14px; }
+  .detail-chip-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .detail-chip-value { font-size: 13px; color: var(--white); }
+  .product-detail-desc { font-size: 13px; color: var(--gray); line-height: 1.8; margin-bottom: 20px; }
+  .product-detail-includes { margin-bottom: 20px; }
+  .includes-title { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .includes-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--silver); padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .includes-item:last-child { border-bottom: none; }
+  .includes-check { color: var(--green); font-size: 12px; }
+  .modal-footer { padding: 20px 28px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .modal-price { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; }
+  .btn-add-modal { padding: 12px 28px; background: var(--accent); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-add-modal:hover { background: var(--violet); }
+
+  /* Mobile */
+  .mobile-menu-btn { display: none; position: fixed; top: 16px; left: 16px; z-index: 100; width: 40px; height: 40px; background: var(--deep); border: 1px solid var(--border); color: var(--white); font-size: 18px; cursor: pointer; align-items: center; justify-content: center; }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-logo { padding-left: 60px; }
+    .main { margin-left: 0; }
+    .mobile-menu-btn { display: flex; }
+    .topbar { padding: 14px 16px 14px 64px; }
+    .topbar-left h1 { font-size: 18px; white-space: nowrap; }
+    .topbar-left p { display: none; }
+    .store-hero { padding: 32px 20px; }
+    .store-body { padding: 20px; }
+    .featured-banner { grid-template-columns: 1fr; }
+    .products-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cart-panel { width: 100%; }
+    .product-detail-meta { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo" href="index.html">Serenex</div>
+  <div class="sidebar-section">Workspace</div>
+  <a class="nav-item" href="serenex-workspace.html"><span class="nav-icon">◈</span> Content Plan</a>
+  <a class="nav-item" href="serenex-templates.html"><span class="nav-icon">◫</span> Templates</a>
+  <a class="nav-item"><span class="nav-icon">◎</span> Collaborators</a>
+  <div class="sidebar-section">Discover</div>
+  <a class="nav-item active"><span class="nav-icon">◈</span> Store</a>
+  <a class="nav-item"><span class="nav-icon">◉</span> Challenges</a>
+  <a class="nav-item"><span class="nav-icon">◬</span> Chat</a>
+  <div class="sidebar-section">Growth</div>
+  <a class="nav-item" href="serenex-brand-deals.html"><span class="nav-icon">◑</span> Brand Deals</a>
+  <a class="nav-item"><span class="nav-icon">◐</span> Portfolio</a>
+  <a class="nav-item" href="serenex-ai-feedback.html"><span class="nav-icon">✦</span> AI Feedback</a>
+  <div class="sidebar-section">Admin</div>
+  <a class="nav-item" href="admin.html"><span class="nav-icon">⚙</span> Admin Panel</a>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="user-avatar">A</div>
+      <div>
+        <div class="user-name">Alex Creator</div>
+        <div class="user-plan">Pro Plan</div>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Creator Store</h1>
+      <p>Everything you need to create, grow, and thrive</p>
+    </div>
+    <div class="topbar-right">
+      <button class="cart-btn" onclick="openCart()">
+        ◎ Cart
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- HERO -->
+    <div class="store-hero">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">The Creator Store</div>
+        <h2 class="hero-title">Everything you need to<br><em>create without limits</em></h2>
+        <p class="hero-sub">Presets, courses, equipment, software and more — curated specifically for the modern creator and writer.</p>
+      </div>
+    </div>
+
+    <div class="store-body">
+      <!-- TABS -->
+      <div class="store-tabs">
+        <button class="store-tab active" onclick="setCategory('all', this)">All Products</button>
+        <button class="store-tab" onclick="setCategory('digital', this)">Digital</button>
+        <button class="store-tab" onclick="setCategory('physical', this)">Physical</button>
+        <button class="store-tab" onclick="setCategory('presets', this)">Presets & Filters</button>
+        <button class="store-tab" onclick="setCategory('courses', this)">Courses</button>
+        <button class="store-tab" onclick="setCategory('equipment', this)">Equipment</button>
+        <button class="store-tab" onclick="setCategory('software', this)">Software & Tools</button>
+        <button class="store-tab" onclick="setCategory('merch', this)">Creator Merch</button>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="store-filters">
+        <div class="search-box">
+          <span style="color:var(--muted);font-size:13px">⊙</span>
+          <input type="text" class="search-input" placeholder="Search products..." oninput="searchProducts(this.value)">
+        </div>
+        <select class="filter-select" onchange="sortProducts(this.value)">
+          <option value="featured">Featured</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+
+      <!-- FEATURED -->
+      <div id="featuredSection">
+        <div class="featured-banner">
+          <div class="featured-item digital" onclick="openProduct('p1')">
+            <span class="featured-tag digital">★ Featured Digital</span>
+            <div style="font-size:40px;margin-bottom:16px">🎨</div>
+            <div class="featured-title">Ultimate TikTok Preset Pack</div>
+            <div class="featured-desc">50 professional colour grading presets used by top TikTok creators. One-click application for Lightroom and CapCut.</div>
+            <div class="featured-price">$29 <span>one-time</span></div>
+            <button class="btn-add" onclick="event.stopPropagation(); addToCart('p1')">Add to Cart</button>
+          </div>
+          <div class="featured-item physical" onclick="openProduct('p7')">
+            <span class="featured-tag physical">★ Featured Physical</span>
+            <div style="font-size:40px;margin-bottom:16px">🎙️</div>
+            <div class="featured-title">Creator Starter Kit</div>
+            <div class="featured-desc">Everything you need to start creating professionally — ring light, lapel mic, phone mount, and backdrop stand.</div>
+            <div class="featured-price">$149 <span>free shipping</span></div>
+            <button class="btn-add" onclick="event.stopPropagation(); addToCart('p7')">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div id="productsContainer"></div>
+    </div>
+  </div>
+</main>
+
+<!-- CART PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <div class="cart-title">Your Cart</div>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <div class="cart-total-label">Total</div>
+      <div class="cart-total-value" id="cartTotal">$0</div>
+    </div>
+    <button class="btn-checkout" onclick="openCheckout()">Proceed to Checkout</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title" id="checkoutTitle">Checkout</div>
+      <button class="modal-close" onclick="document.getElementById('checkoutModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="checkoutBody"></div>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="productModalTitle"></div>
+      <button class="modal-close" onclick="closeProduct()">✕</button>
+    </div>
+    <div class="modal-body" id="productModalBody"></div>
+    <div class="modal-footer">
+      <div class="modal-price" id="productModalPrice"></div>
+      <button class="btn-add-modal" id="productModalBtn" onclick="addFromModal()">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const products = [
+    { id: 'p1', name: 'Ultimate TikTok Preset Pack', category: 'presets', type: 'digital', icon: '🎨', price: 29, originalPrice: 49, rating: 4.9, reviews: 312, desc: '50 professional colour grading presets used by top TikTok creators. Compatible with Lightroom Mobile and CapCut. Includes warm, moody, vibrant, and cinematic packs.', includes: ['50 Lightroom Presets (.XMP)', '50 CapCut Filters', 'Installation Guide PDF', 'Lifetime Updates'], bestseller: true, featured: true },
+    { id: 'p2', name: 'Content Creator Masterclass', category: 'courses', type: 'digital', icon: '🎓', price: 79, originalPrice: 149, rating: 4.8, reviews: 189, desc: 'A 12-module video course covering content strategy, filming, editing, and growing your audience on TikTok and Instagram from 0 to 100k followers.', includes: ['12 HD Video Modules', 'Workbook & Templates', 'Private Community Access', 'Certificate of Completion', 'Lifetime Access'], bestseller: true },
+    { id: 'p3', name: 'Writing for the Internet', category: 'courses', type: 'digital', icon: '✍️', price: 59, rating: 4.7, reviews: 94, desc: 'Learn to write captivating articles, newsletters, and long-form content that builds loyal audiences. Covers Substack, Medium, and blog platforms.', includes: ['8 Video Lessons', '10 Writing Templates', 'Headline Formula Sheet', 'Newsletter Launch Checklist'] },
+    { id: 'p4', name: 'IG Aesthetic Filter Bundle', category: 'presets', type: 'digital', icon: '✨', price: 19, rating: 4.6, reviews: 248, desc: '30 premium Instagram-optimised filters for a consistent, editorial feed aesthetic. Includes light, dark, and warm collections.', includes: ['30 Lightroom Presets', 'Before/After Examples', 'Application Tutorial Video'] },
+    { id: 'p5', name: 'Caption & Hook Formula Guide', category: 'courses', type: 'digital', icon: '📋', price: 15, rating: 4.9, reviews: 521, desc: 'A concise 40-page digital guide covering 30 proven caption and hook formulas used by viral creators. Includes real examples and fill-in templates.', includes: ['40-Page PDF Guide', '30 Hook Formulas', 'Caption Template Sheet', 'Viral Post Examples'], bestseller: true },
+    { id: 'p6', name: 'Creator Productivity Bundle', category: 'software', type: 'digital', icon: '⚙️', price: 35, rating: 4.5, reviews: 67, desc: 'A curated bundle of Notion templates for content planning, brand deal tracking, analytics logging, and weekly review — built specifically for creators.', includes: ['5 Notion Templates', 'Content Calendar', 'Brand Deal Tracker', 'Analytics Dashboard', 'Weekly Review System'] },
+    { id: 'p7', name: 'Creator Starter Kit', category: 'equipment', type: 'physical', icon: '🎙️', price: 149, rating: 4.8, reviews: 203, desc: 'Everything you need to start creating professionally. Includes a dimmable ring light, clip-on lapel microphone, flexible phone mount, and a collapsible backdrop stand.', includes: ['18" LED Ring Light', 'Lapel Microphone (3.5mm)', 'Flexible Tripod Phone Mount', 'Collapsible Backdrop Stand', 'Carrying Bag'], featured: true },
+    { id: 'p8', name: 'Wireless Lavalier Mic Pro', category: 'equipment', type: 'physical', icon: '🎤', price: 89, rating: 4.7, reviews: 156, desc: 'Professional-grade wireless lapel microphone with 30m range, 6-hour battery, and noise-cancelling technology. Compatible with iPhone, Android, and cameras.', includes: ['Transmitter + Receiver', 'Charging Case', '3 Cable Adapters', 'Wind Muff', 'Carrying Pouch'], bestseller: true },
+    { id: 'p9', name: 'Creator Hoodie — Serenex', category: 'merch', type: 'physical', icon: '👕', price: 65, rating: 4.9, reviews: 88, desc: 'Premium heavyweight cotton hoodie with the Serenex wordmark. Available in Midnight Black and Deep Navy. The uniform of the serious creator.', includes: ['100% Heavyweight Cotton', 'Embroidered Serenex Logo', 'Available: XS – XXL', 'Free Shipping on orders $100+'] },
+    { id: 'p10', name: 'Content Creator Notebook', category: 'merch', type: 'physical', icon: '📓', price: 28, rating: 4.8, reviews: 142, desc: 'A premium A5 hardcover notebook designed for creators — with dedicated sections for content ideas, script drafting, brand deal notes, and weekly planning.', includes: ['200 Cream Pages', 'Lay-Flat Binding', 'Serenex Foil Cover', 'Ribbon Bookmark', 'Pen Loop'] },
+    { id: 'p11', name: 'CapCut Editing Masterclass', category: 'courses', type: 'digital', icon: '🎬', price: 45, rating: 4.7, reviews: 178, desc: 'Master CapCut from beginner to advanced. Learn transitions, text animations, colour grading, trending effects, and how to edit a video in under 10 minutes.', includes: ['9 Video Modules', 'Project Files Included', 'Trending Effects Pack', 'Certificate of Completion'] },
+    { id: 'p12', name: 'Studio Lighting Kit', category: 'equipment', type: 'physical', icon: '💡', price: 199, originalPrice: 249, rating: 4.6, reviews: 74, desc: 'Two-point softbox lighting kit for professional studio-quality video. Dimmable, colour-temperature adjustable, and foldable for easy storage.', includes: ['2x Softbox Lights', '2x Adjustable Stands', 'Remote Control', 'Carrying Bag'] },
+  ];
+
+  let cart = JSON.parse(localStorage.getItem('serenex_cart') || '[]');
+  let currentCategory = 'all';
+  let searchQuery = '';
+  let sortMode = 'featured';
+  let activeProductId = null;
+
+  function getFiltered() {
+    let filtered = products.filter(p => {
+      const matchCat = currentCategory === 'all' ? true
+        : currentCategory === 'digital' ? p.type === 'digital'
+        : currentCategory === 'physical' ? p.type === 'physical'
+        : p.category === currentCategory;
+      const matchSearch = searchQuery === '' || p.name.toLowerCase().includes(searchQuery) || p.desc.toLowerCase().includes(searchQuery);
+      return matchCat && matchSearch;
+    });
+
+    if (sortMode === 'price-low') filtered.sort((a, b) => a.price - b.price);
+    else if (sortMode === 'price-high') filtered.sort((a, b) => b.price - a.price);
+    else if (sortMode === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+    return filtered;
+  }
+
+  function setCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('.store-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('featuredSection').style.display = cat === 'all' ? 'block' : 'none';
+    render();
+  }
+
+  function searchProducts(q) { searchQuery = q.toLowerCase(); render(); }
+  function sortProducts(mode) { sortMode = mode; render(); }
+
+  function addToCart(id) {
+    if (!cart.includes(id)) {
+      cart.push(id);
+      localStorage.setItem('serenex_cart', JSON.stringify(cart));
+    }
+    updateCart();
+    render();
+  }
+
+  function removeFromCart(id) {
+    cart = cart.filter(c => c !== id);
+    localStorage.setItem('serenex_cart', JSON.stringify(cart));
+    updateCart();
+    render();
+    renderCart();
+  }
+
+  function updateCart() {
+    document.getElementById('cartCount').textContent = cart.length;
+  }
+
+  function openCart() {
+    document.getElementById('cartPanel').classList.add('open');
+    document.getElementById('cartOverlay').classList.add('open');
+    renderCart();
+  }
+
+  function closeCart() {
+    document.getElementById('cartPanel').classList.remove('open');
+    document.getElementById('cartOverlay').classList.remove('open');
+  }
+
+  function renderCart() {
+    const items = document.getElementById('cartItems');
+    if (cart.length === 0) {
+      items.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">◎</div><div style="font-size:13px">Your cart is empty</div></div>`;
+      document.getElementById('cartTotal').textContent = '$0';
+      return;
+    }
+    let total = 0;
+    items.innerHTML = cart.map(id => {
+      const p = products.find(p => p.id === id);
+      if (!p) return '';
+      total += p.price;
+      return `<div class="cart-item">
+        <div class="cart-item-icon">${p.icon}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${p.name}</div>
+          <div class="cart-item-price">$${p.price}</div>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart('${p.id}')">✕</button>
+      </div>`;
+    }).join('');
+    document.getElementById('cartTotal').textContent = '$' + total;
+  }
+
+  function openCheckout() {
+    if (!cart.length) return;
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const user = JSON.parse(localStorage.getItem('serenex_user') || '{}');
+    document.getElementById('checkoutTitle').textContent = 'Checkout';
+    document.getElementById('checkoutBody').innerHTML = `
+      <div style="margin-bottom:18px">
+        <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Order Summary</div>
+        ${cart.map(i => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${i.emoji || '📦'} ${i.name}</span><span style="color:var(--green)">$${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;padding:14px 0 0;font-size:15px"><span style="color:var(--muted)">Total</span><span style="color:var(--green);font-family:Cormorant Garamond,serif;font-size:22px">$${total.toFixed(2)}</span></div>
+      </div>
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Delivery Details</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div><label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">First Name</label><input type="text" id="co-fname" class="form-input" placeholder="Alex" value="${user.name?.split(' ')[0] || ''}"></div>
+        <div><label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Last Name</label><input type="text" id="co-lname" class="form-input" placeholder="Creator"></div>
+      </div>
+      <div style="margin-bottom:10px"><label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Email</label><input type="email" id="co-email" class="form-input" placeholder="alex@email.com" value="${user.email || ''}"></div>
+      ${cart.some(i => i.type === 'physical') ? `
+        <div style="margin-bottom:10px"><label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Delivery Address</label><input type="text" id="co-address" class="form-input" placeholder="123 Creator Street, London"></div>
+      ` : '<div style="padding:12px;background:rgba(111,207,151,0.06);border:1px solid rgba(111,207,151,0.15);margin-bottom:12px;font-size:12px;color:var(--green)">✦ Digital products will be sent to your email instantly after payment</div>'}
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;margin-top:4px">Payment</div>
+      <div style="margin-bottom:10px"><label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Card Number</label><input type="text" id="co-card" class="form-input" placeholder="•••• •••• •••• ••••" maxlength="19" oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/(.{4})/g,'$1 ').trim()"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+        <div><label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Expiry</label><input type="text" id="co-expiry" class="form-input" placeholder="MM/YY" maxlength="5"></div>
+        <div><label style="display:block;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">CVV</label><input type="text" id="co-cvv" class="form-input" placeholder="•••" maxlength="3"></div>
+      </div>
+      <button onclick="processPayment()" style="width:100%;padding:14px;background:var(--accent);color:var(--white);border:none;font-family:DM Sans,sans-serif;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer">Pay $${total.toFixed(2)}</button>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px">🔒 Secured payment · SSL encrypted</div>
+    `;
+    document.getElementById('checkoutModal').classList.add('open');
+  }
+
+  function processPayment() {
+    const fname = document.getElementById('co-fname')?.value.trim();
+    const email = document.getElementById('co-email')?.value.trim();
+    const card = document.getElementById('co-card')?.value.trim();
+    if (!fname || !email || !card || card.replace(/\s/g,'').length < 16) {
+      alert('Please fill in all payment details');
+      return;
+    }
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const orderId = 'ORD-' + Math.random().toString(36).slice(2,8).toUpperCase();
+    const order = { id: orderId, customer: fname, email, items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })), total: total.toFixed(2), date: new Date().toISOString().slice(0,10), status: 'completed' };
+    const existingOrders = JSON.parse(localStorage.getItem('serenex_store_orders') || '[]');
+    existingOrders.push(order);
+    localStorage.setItem('serenex_store_orders', JSON.stringify(existingOrders));
+    cart = [];
+    updateCart();
+    document.getElementById('checkoutBody').innerHTML = `
+      <div style="text-align:center;padding:32px 20px">
+        <div style="font-size:48px;margin-bottom:16px">✦</div>
+        <div style="font-family:Cormorant Garamond,serif;font-size:26px;font-weight:300;margin-bottom:10px">Order Confirmed!</div>
+        <div style="font-size:13px;color:var(--gray);line-height:1.7;margin-bottom:16px">Thank you, ${fname}! Your order <strong style="color:var(--white)">${orderId}</strong> has been placed successfully.<br>A confirmation has been sent to <strong style="color:var(--accent)">${email}</strong>.</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:20px">Digital products will arrive within minutes. Physical orders ship in 3–5 business days.</div>
+        <button onclick="document.getElementById('checkoutModal').classList.remove('open')" style="padding:12px 28px;background:var(--green);color:var(--black);border:none;font-family:DM Sans,sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;font-weight:500">Done ✓</button>
+      </div>`;
+  }
+
+  function openProduct(id) {
+    activeProductId = id;
+    const p = products.find(p => p.id === id);
+    document.getElementById('productModalTitle').textContent = p.name;
+    document.getElementById('productModalPrice').textContent = '$' + p.price;
+    const inCart = cart.includes(id);
+    const btn = document.getElementById('productModalBtn');
+    btn.textContent = inCart ? '✓ In Cart' : 'Add to Cart';
+    btn.className = inCart ? 'btn-add-modal added' : 'btn-add-modal';
+
+    document.getElementById('productModalBody').innerHTML = `
+      <div class="product-detail-img ${p.type === 'digital' ? 'digital-bg' : 'physical-bg'}">${p.icon}</div>
+      <div class="product-detail-meta">
+        <div class="detail-chip"><div class="detail-chip-label">Type</div><div class="detail-chip-value">${p.type.charAt(0).toUpperCase() + p.type.slice(1)}</div></div>
+        <div class="detail-chip"><div class="detail-chip-label">Rating</div><div class="detail-chip-value" style="color:var(--gold)">★ ${p.rating} (${p.reviews} reviews)</div></div>
+        <div class="detail-chip"><div class="detail-chip-label">Category</div><div class="detail-chip-value">${p.category.charAt(0).toUpperCase() + p.category.slice(1)}</div></div>
+        <div class="detail-chip"><div class="detail-chip-label">Price</div><div class="detail-chip-value" style="color:var(--white)">$${p.price}${p.originalPrice ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:12px">$${p.originalPrice}</span>` : ''}</div></div>
+      </div>
+      <p class="product-detail-desc">${p.desc}</p>
+      <div class="product-detail-includes">
+        <div class="includes-title">What's Included</div>
+        ${p.includes.map(item => `<div class="includes-item"><span class="includes-check">✓</span>${item}</div>`).join('')}
+      </div>`;
+    document.getElementById('productModal').classList.add('open');
+  }
+
+  function closeProduct() { document.getElementById('productModal').classList.remove('open'); }
+
+  function addFromModal() {
+    if (!cart.includes(activeProductId)) {
+      addToCart(activeProductId);
+      const btn = document.getElementById('productModalBtn');
+      btn.textContent = '✓ In Cart';
+      btn.className = 'btn-add-modal added';
+    }
+  }
+
+  function render() {
+    const filtered = getFiltered();
+    const container = document.getElementById('productsContainer');
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:32px;margin-bottom:12px">◌</div><div style="font-size:13px">No products found</div></div>`;
+      return;
+    }
+
+    if (currentCategory === 'all') {
+      const groups = {};
+      filtered.forEach(p => {
+        if (!groups[p.category]) groups[p.category] = [];
+        groups[p.category].push(p);
+      });
+      const catNames = { presets: 'Presets & Filters', courses: 'Courses & Guides', equipment: 'Equipment', software: 'Software & Tools', merch: 'Creator Merch' };
+      container.innerHTML = Object.entries(groups).map(([cat, items]) => `
+        <div class="section-header">
+          <div class="section-title">${catNames[cat] || cat}</div>
+          <div class="section-count">${items.length} product${items.length !== 1 ? 's' : ''}</div>
+        </div>
+        <div class="products-grid">${items.map(p => renderCard(p)).join('')}</div>
+      `).join('');
+    } else {
+      container.innerHTML = `<div class="products-grid">${filtered.map(p => renderCard(p)).join('')}</div>`;
+    }
+  }
+
+  function renderCard(p) {
+    const inCart = cart.includes(p.id);
+    return `
+      <div class="product-card" onclick="openProduct('${p.id}')">
+        <div class="product-img ${p.type === 'digital' ? 'digital-bg' : 'physical-bg'}">
+          ${p.icon}
+          <span class="product-type-tag ${p.type}">${p.type}</span>
+          ${p.bestseller ? `<span class="bestseller-tag">Bestseller</span>` : ''}
+        </div>
+        <div class="product-body">
+          <div class="product-category">${p.category}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-rating">
+            <span class="stars">${'★'.repeat(Math.round(p.rating))}</span>
+            <span class="rating-count">${p.rating} (${p.reviews})</span>
+          </div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">
+            $${p.price}
+            ${p.originalPrice ? `<span class="original">$${p.originalPrice}</span>` : ''}
+          </div>
+          <button class="btn-add ${inCart ? 'added' : ''}" onclick="event.stopPropagation(); ${inCart ? '' : `addToCart('${p.id}')`}">
+            ${inCart ? '✓ Added' : 'Add'}
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+
+  document.getElementById('productModal').addEventListener('click', function(e) { if (e.target === this) closeProduct(); });
+
+  updateCart();
+  render();
+</script>
+</body>
+</html>

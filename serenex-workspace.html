@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenex — Content Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #080810;
+    --deep: #0d0d1a;
+    --navy: #0f1535;
+    --blue: #1a2a6c;
+    --indigo: #2d3a8c;
+    --violet: #4a3f8f;
+    --purple: #6b5fa0;
+    --accent: #7c6fd4;
+    --gray: #8a8a9a;
+    --muted: #3a3a52;
+    --silver: #c4c4d4;
+    --white: #f0f0f8;
+    --border: rgba(255,255,255,0.06);
+    --tt: #64c8b4;
+    --ig: #c47de0;
+    --draft: #8a8a9a;
+    --progress: #f0c060;
+    --scheduled: #7c6fd4;
+    --published: #6fcf97;
+    --substack: #f0a050;
+    --medium: #78c878;
+    --blog: #60b0e0;
+    --newsletter: #e07890;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 240px;
+    background: var(--deep);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  @media (max-width: 768px) {
+    .sidebar-logo { padding-left: 60px; }
+  }
+
+  .sidebar-section {
+    padding: 24px 16px 8px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    margin: 2px 8px;
+    border-radius: 3px;
+    font-size: 13px;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--silver); }
+  .nav-item.active { background: rgba(124,111,212,0.12); color: var(--white); }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; opacity: 0.8; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 20px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 3px;
+  }
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-family: 'Cormorant Garamond', serif;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; color: var(--silver); }
+  .user-plan { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+
+  /* MAIN */
+  .main {
+    margin-left: 240px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(8,8,16,0.8);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .topbar-left h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--white);
+  }
+  .topbar-left p {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 2px;
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .view-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .view-btn {
+    padding: 8px 16px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .view-btn.active { background: rgba(124,111,212,0.15); color: var(--white); }
+  .view-btn:hover:not(.active) { color: var(--silver); background: rgba(255,255,255,0.03); }
+
+  .btn-new {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-new:hover { background: var(--violet); }
+
+  /* CONTENT AREA */
+  .content { padding: 32px 40px; flex: 1; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-label { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; color: var(--white); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--gray); margin-top: 6px; }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    background: transparent;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--white); background: rgba(124,111,212,0.1); }
+  .filter-btn.tt.active { border-color: var(--tt); color: var(--tt); background: rgba(100,200,180,0.08); }
+  .filter-btn.ig.active { border-color: var(--ig); color: var(--ig); background: rgba(196,125,224,0.08); }
+
+  /* BOARD VIEW */
+  .board-view {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .board-col { }
+  .board-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: var(--deep);
+    border: 1px solid var(--border);
+  }
+  .board-col-title {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .board-col-count { font-size: 11px; color: var(--muted); }
+
+  .post-card {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .post-card:hover { border-color: rgba(124,111,212,0.3); transform: translateY(-2px); }
+
+  .post-thumbnail {
+    width: 100%;
+    height: 120px;
+    background: var(--navy);
+    object-fit: cover;
+    display: block;
+  }
+  .post-thumbnail-placeholder {
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(135deg, rgba(26,42,108,0.5), rgba(74,63,143,0.3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--muted);
+  }
+
+  .post-body { padding: 14px; }
+  .post-platform {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    margin-bottom: 10px;
+  }
+  .post-platform.tt { color: var(--tt); background: rgba(100,200,180,0.08); border: 1px solid rgba(100,200,180,0.2); }
+  .post-platform.ig { color: var(--ig); background: rgba(196,125,224,0.08); border: 1px solid rgba(196,125,224,0.2); }
+  .post-platform.both { color: var(--accent); background: rgba(124,111,212,0.08); border: 1px solid rgba(124,111,212,0.2); }
+  .post-platform.substack { color: var(--substack); background: rgba(240,160,80,0.08); border: 1px solid rgba(240,160,80,0.2); }
+  .post-platform.medium { color: var(--medium); background: rgba(120,200,120,0.08); border: 1px solid rgba(120,200,120,0.2); }
+  .post-platform.blog { color: var(--blog); background: rgba(96,176,224,0.08); border: 1px solid rgba(96,176,224,0.2); }
+  .post-platform.newsletter { color: var(--newsletter); background: rgba(224,120,144,0.08); border: 1px solid rgba(224,120,144,0.2); }
+  .post-platform.script { color: var(--silver); background: rgba(196,196,212,0.08); border: 1px solid rgba(196,196,212,0.2); }
+
+  .post-title { font-size: 13px; color: var(--white); margin-bottom: 8px; line-height: 1.4; }
+  .post-date { font-size: 11px; color: var(--muted); }
+  .post-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .post-action-btn {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+  .post-action-btn:hover { color: var(--accent); }
+  .post-action-btn.delete:hover { color: #e07070; }
+
+  /* CALENDAR VIEW */
+  .calendar-view { display: none; }
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .cal-month {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+  }
+  .cal-nav { display: flex; gap: 8px; }
+  .cal-nav-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--gray);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .cal-nav-btn:hover { border-color: var(--accent); color: var(--white); }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-day-label {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 0;
+  }
+  .cal-day {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    min-height: 90px;
+    padding: 8px;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .cal-day:hover { border-color: rgba(124,111,212,0.3); }
+  .cal-day.today { border-color: rgba(124,111,212,0.5); }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-day-num {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .cal-day.today .cal-day-num {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .cal-post-chip {
+    font-size: 9px;
+    padding: 2px 6px;
+    margin-bottom: 3px;
+    border-radius: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .cal-post-chip.tt { background: rgba(100,200,180,0.15); color: var(--tt); }
+  .cal-post-chip.ig { background: rgba(196,125,224,0.15); color: var(--ig); }
+  .cal-post-chip.both { background: rgba(124,111,212,0.15); color: var(--accent); }
+  .cal-post-chip.substack { background: rgba(240,160,80,0.15); color: var(--substack); }
+  .cal-post-chip.medium { background: rgba(120,200,120,0.15); color: var(--medium); }
+  .cal-post-chip.blog { background: rgba(96,176,224,0.15); color: var(--blog); }
+  .cal-post-chip.newsletter { background: rgba(224,120,144,0.15); color: var(--newsletter); }
+  .cal-post-chip.script { background: rgba(196,196,212,0.15); color: var(--silver); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--deep);
+    border: 1px solid rgba(124,111,212,0.2);
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--gray);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--white); }
+
+  .modal-body { padding: 28px; }
+
+  .form-group { margin-bottom: 20px; }
+  .form-label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+  .form-select option { background: #0d0d1a; color: #f0f0f8; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .thumbnail-upload {
+    border: 1px dashed rgba(124,111,212,0.3);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .thumbnail-upload:hover { border-color: var(--accent); background: rgba(124,111,212,0.05); }
+  .thumbnail-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .thumbnail-preview {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    display: none;
+    margin-bottom: 8px;
+  }
+  .thumbnail-upload-icon { font-size: 24px; margin-bottom: 8px; color: var(--muted); }
+  .thumbnail-upload-text { font-size: 12px; color: var(--gray); }
+
+  .modal-footer {
+    padding: 20px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .btn-cancel {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--gray);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cancel:hover { border-color: var(--gray); color: var(--white); }
+  .btn-save {
+    padding: 10px 24px;
+    background: var(--accent);
+    border: none;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-save:hover { background: var(--violet); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-text { font-size: 13px; }
+
+  /* Mobile toggle */
+  .mobile-menu-btn {
+    display: none;
+    position: fixed;
+    top: 16px; left: 16px;
+    z-index: 100;
+    width: 40px; height: 40px;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-size: 18px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar-overlay {
+    visibility: hidden;
+    opacity: 0;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.7);
+    z-index: 49;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .sidebar-overlay.open {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .mobile-menu-btn { display: flex; }
+    .topbar { padding: 16px 20px 16px 64px; }
+    .content { padding: 20px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .board-view { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .topbar-left h1 { font-size: 18px; }
+    .view-toggle { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo" href="index.html">Serenex</div>
+
+  <div class="sidebar-section">Workspace</div>
+  <a class="nav-item active"><span class="nav-icon">◈</span> Content Plan</a>
+  <a class="nav-item"><span class="nav-icon">◫</span> Templates</a>
+  <a class="nav-item"><span class="nav-icon">◎</span> Collaborators</a>
+
+  <div class="sidebar-section">Growth</div>
+  <a class="nav-item"><span class="nav-icon">◑</span> Brand Deals</a>
+  <a class="nav-item"><span class="nav-icon">◐</span> Portfolio</a>
+  <a class="nav-item"><span class="nav-icon">◒</span> Analytics</a>
+
+  <div class="sidebar-section">Admin</div>
+  <a class="nav-item" href="admin.html"><span class="nav-icon">⚙</span> Admin Panel</a>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="user-avatar">A</div>
+      <div>
+        <div class="user-name">Alex Creator</div>
+        <div class="user-plan">Pro Plan</div>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Content Plan</h1>
+      <p id="currentMonthLabel">February 2026</p>
+    </div>
+    <div class="topbar-right">
+      <div class="view-toggle">
+        <button class="view-btn active" onclick="switchView('board')">Board</button>
+        <button class="view-btn" onclick="switchView('calendar')">Calendar</button>
+      </div>
+      <button class="btn-new" onclick="openModal()">+ New Post</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Posts</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Scheduled</div>
+        <div class="stat-value" id="statScheduled">0</div>
+        <div class="stat-sub">Upcoming</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Published</div>
+        <div class="stat-value" id="statPublished">0</div>
+        <div class="stat-sub">Live now</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In Draft</div>
+        <div class="stat-value" id="statDraft">0</div>
+        <div class="stat-sub">In progress</div>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn tt" onclick="setFilter('tt', this)">TikTok</button>
+      <button class="filter-btn ig" onclick="setFilter('ig', this)">Instagram</button>
+      <button class="filter-btn" onclick="setFilter('substack', this)" style="--fc:var(--substack)">Substack</button>
+      <button class="filter-btn" onclick="setFilter('medium', this)" style="--fc:var(--medium)">Medium</button>
+      <button class="filter-btn" onclick="setFilter('blog', this)" style="--fc:var(--blog)">Blog</button>
+      <button class="filter-btn" onclick="setFilter('newsletter', this)" style="--fc:var(--newsletter)">Newsletter</button>
+      <button class="filter-btn" onclick="setFilter('draft', this)">Draft</button>
+      <button class="filter-btn" onclick="setFilter('progress', this)">In Progress</button>
+      <button class="filter-btn" onclick="setFilter('scheduled', this)">Scheduled</button>
+      <button class="filter-btn" onclick="setFilter('published', this)">Published</button>
+    </div>
+
+    <!-- BOARD VIEW -->
+    <div class="board-view" id="boardView">
+      <div class="board-col">
+        <div class="board-col-header">
+          <div class="board-col-title"><div class="status-dot" style="background:var(--draft)"></div> Draft</div>
+          <div class="board-col-count" id="count-draft">0</div>
+        </div>
+        <div id="col-draft"></div>
+      </div>
+      <div class="board-col">
+        <div class="board-col-header">
+          <div class="board-col-title"><div class="status-dot" style="background:var(--progress)"></div> In Progress</div>
+          <div class="board-col-count" id="count-progress">0</div>
+        </div>
+        <div id="col-progress"></div>
+      </div>
+      <div class="board-col">
+        <div class="board-col-header">
+          <div class="board-col-title"><div class="status-dot" style="background:var(--scheduled)"></div> Scheduled</div>
+          <div class="board-col-count" id="count-scheduled">0</div>
+        </div>
+        <div id="col-scheduled"></div>
+      </div>
+      <div class="board-col">
+        <div class="board-col-header">
+          <div class="board-col-title"><div class="status-dot" style="background:var(--published)"></div> Published</div>
+          <div class="board-col-count" id="count-published">0</div>
+        </div>
+        <div id="col-published"></div>
+      </div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div class="calendar-view" id="calendarView">
+      <div class="calendar-header">
+        <div class="cal-month" id="calMonthTitle">February 2026</div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">←</button>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">→</button>
+        </div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">New Post</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input type="text" class="form-input" id="postTitle" placeholder="What's this piece about?">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Content Type</label>
+          <select class="form-select" id="postType">
+            <optgroup label="Social Content">
+              <option value="reel">Reel / Video</option>
+              <option value="post">Photo Post</option>
+              <option value="story">Story</option>
+              <option value="carousel">Carousel</option>
+            </optgroup>
+            <optgroup label="Written Content">
+              <option value="article">Article</option>
+              <option value="blog">Blog Post</option>
+              <option value="newsletter_issue">Newsletter Issue</option>
+              <option value="essay">Essay</option>
+              <option value="script">Script</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Word Count Goal</label>
+          <input type="number" class="form-input" id="postWordCount" placeholder="e.g. 1500">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Platform</label>
+          <select class="form-select" id="postPlatform">
+            <optgroup label="Content Creators">
+              <option value="tt">TikTok</option>
+              <option value="ig">Instagram</option>
+              <option value="both">TikTok + Instagram</option>
+            </optgroup>
+            <optgroup label="Writers">
+              <option value="substack">Substack</option>
+              <option value="medium">Medium</option>
+              <option value="blog">Blog</option>
+              <option value="newsletter">Newsletter</option>
+              <option value="script">Script</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="postStatus">
+            <option value="draft">Draft</option>
+            <option value="progress">In Progress</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Scheduled Date</label>
+        <input type="date" class="form-input" id="postDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes / Caption Ideas</label>
+        <textarea class="form-textarea" id="postNotes" placeholder="Add notes, caption drafts, article outline, or ideas..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Thumbnail / Cover Image</label>
+        <div class="thumbnail-upload" id="thumbnailUpload">
+          <input type="file" accept="image/*" onchange="handleThumbnail(event)" id="thumbnailInput">
+          <img class="thumbnail-preview" id="thumbnailPreview">
+          <div id="thumbnailPlaceholder">
+            <div class="thumbnail-upload-icon">⊕</div>
+            <div class="thumbnail-upload-text">Click to upload thumbnail</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="savePost()">Save Post</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // State
+  let posts = JSON.parse(localStorage.getItem('serenex_posts') || '[]');
+  let currentFilter = 'all';
+  let currentView = 'board';
+  let currentMonth = new Date();
+  let editingId = null;
+  let thumbnailData = null;
+
+  const platformLabels = {
+    tt: 'TikTok', ig: 'Instagram', both: 'TT + IG',
+    substack: 'Substack', medium: 'Medium', blog: 'Blog', newsletter: 'Newsletter', script: 'Script'
+  };
+  const statusColors = { draft: 'var(--draft)', progress: 'var(--progress)', scheduled: 'var(--scheduled)', published: 'var(--published)' };
+
+  function savePosts() {
+    localStorage.setItem('serenex_posts', JSON.stringify(posts));
+  }
+
+  function openModal(id = null) {
+    editingId = id;
+    thumbnailData = null;
+    document.getElementById('thumbnailPreview').style.display = 'none';
+    document.getElementById('thumbnailPlaceholder').style.display = 'block';
+    document.getElementById('thumbnailPreview').src = '';
+
+    if (id) {
+      const post = posts.find(p => p.id === id);
+      document.getElementById('modalTitle').textContent = 'Edit Post';
+      document.getElementById('postTitle').value = post.title;
+      document.getElementById('postType').value = post.type || 'reel';
+      document.getElementById('postPlatform').value = post.platform;
+      document.getElementById('postStatus').value = post.status;
+      document.getElementById('postDate').value = post.date || '';
+      document.getElementById('postNotes').value = post.notes || '';
+      document.getElementById('postWordCount').value = post.wordCount || '';
+      if (post.thumbnail) {
+        document.getElementById('thumbnailPreview').src = post.thumbnail;
+        document.getElementById('thumbnailPreview').style.display = 'block';
+        document.getElementById('thumbnailPlaceholder').style.display = 'none';
+        thumbnailData = post.thumbnail;
+      }
+    } else {
+      document.getElementById('modalTitle').textContent = 'New Post';
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postPlatform').value = 'tt';
+      document.getElementById('postStatus').value = 'draft';
+      document.getElementById('postDate').value = '';
+      document.getElementById('postNotes').value = '';
+    }
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    editingId = null;
+  }
+
+  function handleThumbnail(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      thumbnailData = ev.target.result;
+      document.getElementById('thumbnailPreview').src = thumbnailData;
+      document.getElementById('thumbnailPreview').style.display = 'block';
+      document.getElementById('thumbnailPlaceholder').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function savePost() {
+    const title = document.getElementById('postTitle').value.trim();
+    if (!title) { document.getElementById('postTitle').focus(); return; }
+
+    const postData = {
+      id: editingId || Date.now().toString(),
+      title,
+      type: document.getElementById('postType').value,
+      platform: document.getElementById('postPlatform').value,
+      status: document.getElementById('postStatus').value,
+      date: document.getElementById('postDate').value,
+      notes: document.getElementById('postNotes').value,
+      wordCount: document.getElementById('postWordCount').value,
+      thumbnail: thumbnailData,
+      createdAt: editingId ? (posts.find(p => p.id === editingId)?.createdAt || Date.now()) : Date.now()
+    };
+
+    if (editingId) {
+      posts = posts.map(p => p.id === editingId ? postData : p);
+    } else {
+      posts.push(postData);
+    }
+
+    savePosts();
+    closeModal();
+    render();
+  }
+
+  function deletePost(id) {
+    posts = posts.filter(p => p.id !== id);
+    savePosts();
+    render();
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function getFilteredPosts() {
+    return posts.filter(p => {
+      if (currentFilter === 'all') return true;
+      if (currentFilter === 'tt') return p.platform === 'tt' || p.platform === 'both';
+      if (currentFilter === 'ig') return p.platform === 'ig' || p.platform === 'both';
+      if (['substack','medium','blog','newsletter','script'].includes(currentFilter)) return p.platform === currentFilter;
+      return p.status === currentFilter;
+    });
+  }
+
+  function switchView(view) {
+    currentView = view;
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('boardView').style.display = view === 'board' ? 'grid' : 'none';
+    document.getElementById('calendarView').style.display = view === 'calendar' ? 'block' : 'none';
+    render();
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return 'No date set';
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function createPostCard(post) {
+    const div = document.createElement('div');
+    div.className = 'post-card';
+    div.innerHTML = `
+      ${post.thumbnail
+        ? `<img class="post-thumbnail" src="${post.thumbnail}" alt="">`
+        : `<div class="post-thumbnail-placeholder">✦</div>`}
+      <div class="post-body">
+        <div class="post-platform ${post.platform}">${platformLabels[post.platform]}</div>
+        <div class="post-title">${post.title}</div>
+        <div class="post-date">${formatDate(post.date)}</div>
+        ${post.notes ? `<div class="post-date" style="margin-top:6px;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${post.notes}</div>` : ''}
+        ${post.wordCount ? `<div class="post-date" style="margin-top:4px;font-size:11px;color:var(--accent);">✦ ${Number(post.wordCount).toLocaleString()} words</div>` : ''}
+        <div class="post-actions">
+          <button class="post-action-btn" onclick="openModal('${post.id}')">Edit</button>
+          <button class="post-action-btn delete" onclick="event.stopPropagation();deletePost('${post.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+    return div;
+  }
+
+  function renderBoard() {
+    const filtered = getFilteredPosts();
+    const statuses = ['draft', 'progress', 'scheduled', 'published'];
+
+    statuses.forEach(status => {
+      const col = document.getElementById(`col-${status}`);
+      const statusPosts = filtered.filter(p => p.status === status);
+      document.getElementById(`count-${status}`).textContent = statusPosts.length;
+      col.innerHTML = '';
+      if (statusPosts.length === 0) {
+        col.innerHTML = `<div class="empty-state"><div class="empty-icon">◌</div><div class="empty-text">No posts here</div></div>`;
+      } else {
+        statusPosts.forEach(p => col.appendChild(createPostCard(p)));
+      }
+    });
+  }
+
+  function renderCalendar() {
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    const today = new Date();
+
+    document.getElementById('calMonthTitle').textContent = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    document.getElementById('currentMonthLabel').textContent = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    days.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-day-label';
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      const el = document.createElement('div');
+      el.className = 'cal-day empty';
+      grid.appendChild(el);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const el = document.createElement('div');
+      const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
+      el.className = 'cal-day' + (isToday ? ' today' : '');
+      el.innerHTML = `<div class="cal-day-num">${d}</div>`;
+
+      const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dayPosts = getFilteredPosts().filter(p => p.date === dateStr);
+      dayPosts.forEach(p => {
+        const chip = document.createElement('div');
+        chip.className = `cal-post-chip ${p.platform}`;
+        chip.textContent = p.title;
+        chip.onclick = (e) => { e.stopPropagation(); openModal(p.id); };
+        el.appendChild(chip);
+      });
+
+      el.onclick = () => {
+        document.getElementById('postDate').value = dateStr;
+        openModal();
+      };
+      grid.appendChild(el);
+    }
+  }
+
+  function changeMonth(dir) {
+    currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + dir, 1);
+    renderCalendar();
+  }
+
+  function updateStats() {
+    document.getElementById('statTotal').textContent = posts.length;
+    document.getElementById('statScheduled').textContent = posts.filter(p => p.status === 'scheduled').length;
+    document.getElementById('statPublished').textContent = posts.filter(p => p.status === 'published').length;
+    document.getElementById('statDraft').textContent = posts.filter(p => p.status === 'draft').length;
+  }
+
+  function render() {
+    updateStats();
+    if (currentView === 'board') renderBoard();
+    else renderCalendar();
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Init
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenex — Create Without Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #080810;
+    --deep: #0d0d1a;
+    --navy: #0f1535;
+    --blue: #1a2a6c;
+    --indigo: #2d3a8c;
+    --violet: #4a3f8f;
+    --purple: #6b5fa0;
+    --gray: #8a8a9a;
+    --muted: #3a3a52;
+    --silver: #c4c4d4;
+    --white: #f0f0f8;
+    --accent: #7c6fd4;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid rgba(124, 111, 212, 0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 60px;
+    background: linear-gradient(to bottom, rgba(8,8,16,0.95), transparent);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: var(--white);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 10px 24px;
+    text-decoration: none;
+    transition: all 0.3s;
+    background: transparent;
+    cursor: none;
+  }
+  .nav-cta:hover {
+    background: rgba(124,111,212,0.15);
+    border-color: var(--accent);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 120px 60px 80px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 30%, rgba(26,42,108,0.5) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 70%, rgba(74,63,143,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 30% at 20% 60%, rgba(29,16,80,0.3) 0%, transparent 60%);
+  }
+
+  /* Grid lines */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,111,212,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,111,212,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 8vw, 110px);
+    font-weight: 300;
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-subtitle {
+    font-size: 16px;
+    color: var(--gray);
+    line-height: 1.8;
+    max-width: 520px;
+    margin: 0 auto 52px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.7s forwards;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--white);
+    padding: 16px 40px;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+
+  .btn-ghost {
+    color: var(--silver);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.3s;
+    cursor: none;
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost span { font-size: 18px; }
+
+  /* MARQUEE */
+  .marquee-section {
+    padding: 40px 0;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 60px;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    flex-shrink: 0;
+  }
+  .marquee-dot { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
+
+  /* FEATURES */
+  .features {
+    padding: 140px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 300;
+    line-height: 1.15;
+    margin-bottom: 80px;
+    max-width: 600px;
+  }
+
+  .features-slider-wrap {
+    position: relative;
+  }
+
+  .features-grid {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    cursor: grab;
+  }
+  .features-grid:active { cursor: grabbing; }
+  .features-grid::-webkit-scrollbar { display: none; }
+
+  .features-grid .feature-card {
+    flex: 0 0 380px;
+    scroll-snap-align: start;
+    height: auto;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .feature-card .feature-desc {
+    flex: 1;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .slider-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+  }
+
+  .slider-btn {
+    width: 44px; height: 44px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: var(--silver);
+    font-size: 16px;
+    cursor: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+  .slider-btn:hover {
+    border-color: var(--accent);
+    color: var(--white);
+    background: rgba(124,111,212,0.1);
+  }
+
+  .slider-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+  }
+  .slider-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.3s;
+  }
+  .slider-dot.active {
+    background: var(--accent);
+    width: 20px;
+    border-radius: 2px;
+  }
+
+  .feature-card {
+    background: var(--deep);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .feature-card:hover { background: rgba(26,42,108,0.3); }
+  .feature-card:hover::before { transform: scaleX(1); }
+
+  .feature-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: rgba(124,111,212,0.15);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+
+  .feature-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    color: var(--white);
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  /* DASHBOARD PREVIEW */
+  .preview-section {
+    padding: 100px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .preview-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(26,42,108,0.2) 0%, transparent 70%);
+  }
+
+  .preview-label {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .preview-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 300;
+    text-align: center;
+    margin-bottom: 60px;
+    position: relative;
+  }
+
+  .dashboard-mock {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--deep);
+    border: 1px solid rgba(124,111,212,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dash-topbar {
+    background: rgba(13,13,26,0.9);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .dash-dots { display: flex; gap: 8px; }
+  .dash-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dash-dot:nth-child(1) { background: rgba(255,100,100,0.4); }
+  .dash-dot:nth-child(2) { background: rgba(255,200,50,0.4); }
+  .dash-dot:nth-child(3) { background: rgba(50,200,100,0.4); }
+
+  .dash-tabs {
+    display: flex;
+    gap: 2px;
+    margin-left: 24px;
+  }
+  .dash-tab {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 16px;
+    cursor: none;
+  }
+  .dash-tab.active { color: var(--white); background: rgba(124,111,212,0.15); }
+
+  .dash-body {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 420px;
+  }
+
+  .dash-sidebar {
+    background: rgba(8,8,16,0.5);
+    border-right: 1px solid rgba(255,255,255,0.04);
+    padding: 28px 20px;
+  }
+
+  .dash-sidebar-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding: 0 8px;
+  }
+
+  .dash-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 2px;
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 4px;
+    transition: all 0.2s;
+  }
+  .dash-nav-item.active {
+    background: rgba(124,111,212,0.12);
+    color: var(--white);
+  }
+  .dash-nav-icon { font-size: 14px; opacity: 0.7; }
+
+  .dash-main {
+    padding: 32px;
+  }
+
+  .dash-greeting {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    margin-bottom: 28px;
+    color: var(--white);
+  }
+
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .dash-stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 20px;
+  }
+  .dash-stat-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .dash-stat-value { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; color: var(--white); }
+  .dash-stat-change { font-size: 11px; color: #6fcf97; margin-top: 4px; }
+
+  .dash-content-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .dash-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 20px;
+  }
+
+  .dash-card-title {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .content-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .content-item:last-child { border-bottom: none; }
+
+  .content-pill {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    background: rgba(124,111,212,0.15);
+    color: var(--accent);
+  }
+  .content-pill.ig { background: rgba(180,100,200,0.12); color: #c47de0; }
+  .content-pill.tt { background: rgba(100,200,180,0.1); color: #64c8b4; }
+
+  .content-name { font-size: 12px; color: var(--silver); flex: 1; }
+  .content-status { font-size: 10px; color: var(--muted); }
+
+  .brand-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .brand-item:last-child { border-bottom: none; }
+  .brand-logo { width: 32px; height: 32px; background: rgba(124,111,212,0.1); border: 1px solid rgba(124,111,212,0.2); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--accent); font-family: 'Cormorant Garamond', serif; }
+  .brand-info { flex: 1; }
+  .brand-name { font-size: 12px; color: var(--silver); }
+  .brand-budget { font-size: 10px; color: var(--muted); }
+  .brand-action { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); cursor: none; }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 140px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 50%, rgba(74,63,143,0.2) 0%, transparent 70%);
+  }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(44px, 6vw, 80px);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .cta-sub {
+    font-size: 15px;
+    color: var(--gray);
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .cta-form {
+    display: flex;
+    gap: 0;
+    max-width: 440px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .cta-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-right: none;
+    padding: 16px 20px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .cta-input::placeholder { color: var(--muted); }
+  .cta-input:focus { border-color: var(--accent); }
+
+  .cta-btn {
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    padding: 16px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.3s;
+  }
+  .cta-btn:hover { background: var(--violet); }
+
+  .form-success {
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #6fcf97;
+    margin-top: 16px;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .form-success.visible { opacity: 1; }
+
+  /* FOOTER */
+  footer {
+    padding: 48px 60px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .footer-links { display: flex; gap: 32px; }
+  .footer-links a {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--white); }
+
+  .footer-copy {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Divider line */
+  .line-divider {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+    margin: 0 auto 40px;
+  }
+
+  /* MOBILE RESPONSIVE */
+  @media (max-width: 768px) {
+    /* Hide cursor on touch devices */
+    .cursor, .cursor-ring { display: none; }
+    body { cursor: auto; }
+    a, button { cursor: pointer; }
+
+    /* Nav */
+    nav {
+      padding: 20px 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .nav-links { display: none; }
+    .nav-cta { font-size: 11px; padding: 8px 16px; }
+
+    /* Hero */
+    .hero { padding: 100px 24px 60px; }
+    .hero-title { font-size: clamp(42px, 12vw, 72px); }
+    .hero-subtitle { font-size: 14px; }
+    .hero-actions { flex-direction: column; gap: 16px; }
+
+    /* Features */
+    .features { padding: 80px 24px; }
+    .section-title { font-size: clamp(28px, 7vw, 42px); margin-bottom: 48px; }
+    .features-grid .feature-card {
+      flex: 0 0 calc(100vw - 48px);
+      padding: 36px 28px;
+    }
+
+    /* Preview */
+    .preview-section { padding: 60px 24px; }
+    .preview-title { font-size: clamp(26px, 7vw, 40px); }
+    .dash-body { grid-template-columns: 1fr; }
+    .dash-sidebar { display: none; }
+    .dash-stats { grid-template-columns: 1fr 1fr; }
+    .dash-content-row { grid-template-columns: 1fr; }
+
+    /* CTA */
+    .cta-section { padding: 80px 24px; }
+    .cta-title { font-size: clamp(36px, 9vw, 60px); }
+    .cta-form { max-width: 100%; flex-direction: column; }
+    .cta-input { border-right: 1px solid rgba(255,255,255,0.1); border-bottom: none; }
+    .cta-btn { padding: 16px; }
+
+    /* Footer */
+    footer {
+      flex-direction: column;
+      gap: 24px;
+      text-align: center;
+      padding: 40px 24px;
+    }
+    .footer-links { flex-wrap: wrap; justify-content: center; gap: 20px; }
+
+    /* Marquee */
+    .marquee-section { padding: 28px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="logo">Serenex</div>
+  <ul class="nav-links">
+    <li><a href="#">Platform</a></li>
+    <li><a href="auth-creator.html">For Creators</a></li>
+    <li><a href="auth-brand.html">For Brands</a></li>
+    <li><a href="#">Pricing</a></li>
+  </ul>
+  <a href="auth-creator.html" class="nav-cta">Get Early Access</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">The Creator's Studio</p>
+    <h1 class="hero-title">Where <em>creative</em><br>vision becomes<br>craft</h1>
+    <p class="hero-subtitle">Serenex is the all-in-one workspace for social media creators — manage your workflow, collaborate seamlessly, and let your content reach its full potential.</p>
+    <div class="hero-actions">
+      <a href="auth-creator.html" class="btn-primary">Start Creating</a>
+      <a href="auth-brand.html" class="btn-ghost"><span>🏢</span> For Brands</a>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">Content Workflow <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Brand Partnerships <span class="marquee-dot"></span></div>
+    <div class="marquee-item">AI Feedback <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Creator Portfolio <span class="marquee-dot"></span></div>
+    <div class="marquee-item">TikTok & Instagram <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Team Collaboration <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Content Templates <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Content Workflow <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Brand Partnerships <span class="marquee-dot"></span></div>
+    <div class="marquee-item">AI Feedback <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Creator Portfolio <span class="marquee-dot"></span></div>
+    <div class="marquee-item">TikTok & Instagram <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Team Collaboration <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Content Templates <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<section class="features">
+  <p class="section-label">The Platform</p>
+  <h2 class="section-title">Everything a creator needs, nothing they don't</h2>
+  <div class="features-slider-wrap">
+    <div class="features-grid" id="featuresSlider">
+      <div class="feature-card">
+        <div class="feature-num">01</div>
+        <h3 class="feature-title">Intelligent Workflow</h3>
+        <p class="feature-desc">Plan, schedule, and manage your content pipeline across TikTok and Instagram from a single, elegant workspace.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">02</div>
+        <h3 class="feature-title">AI Content Feedback</h3>
+        <p class="feature-desc">Get intelligent suggestions to improve hooks, captions, and engagement — tailored to each platform's unique audience.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">03</div>
+        <h3 class="feature-title">Seamless Collaboration</h3>
+        <p class="feature-desc">Invite editors, managers, and co-creators to your workspace with role-based access and real-time commenting.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">04</div>
+        <h3 class="feature-title">Brand Marketplace</h3>
+        <p class="feature-desc">Apply to curated brand deals that match your niche and audience. Brands come to Serenex looking for creators like you.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">05</div>
+        <h3 class="feature-title">Creator Portfolio</h3>
+        <p class="feature-desc">A beautifully designed portfolio that showcases your best work, stats, and brand history to attract opportunities.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">06</div>
+        <h3 class="feature-title">Premium Templates</h3>
+        <p class="feature-desc">Professional editing templates for captions, content series, hooks, and scripts — built for creators, by creators.</p>
+      </div>
+    </div>
+    <div class="slider-nav">
+      <button class="slider-btn" id="prevBtn">←</button>
+      <button class="slider-btn" id="nextBtn">→</button>
+      <div class="slider-dots" id="sliderDots">
+        <div class="slider-dot active"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="preview-section">
+  <p class="preview-label">The Experience</p>
+  <h2 class="preview-title">Your studio, elevated</h2>
+  <div class="dashboard-mock">
+    <div class="dash-topbar">
+      <div class="dash-dots">
+        <div class="dash-dot"></div>
+        <div class="dash-dot"></div>
+        <div class="dash-dot"></div>
+      </div>
+      <div class="dash-tabs">
+        <div class="dash-tab active">Dashboard</div>
+        <div class="dash-tab">Content</div>
+        <div class="dash-tab">Brands</div>
+        <div class="dash-tab">Portfolio</div>
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="dash-sidebar">
+        <div class="dash-sidebar-label">Workspace</div>
+        <div class="dash-nav-item active"><span class="dash-nav-icon">◈</span> Overview</div>
+        <div class="dash-nav-item"><span class="dash-nav-icon">◫</span> Content Plan</div>
+        <div class="dash-nav-item"><span class="dash-nav-icon">◎</span> Templates</div>
+        <div class="dash-nav-item"><span class="dash-nav-icon">◉</span> Collaborators</div>
+        <br>
+        <div class="dash-sidebar-label">Growth</div>
+        <div class="dash-nav-item"><span class="dash-nav-icon">◑</span> Brand Deals</div>
+        <div class="dash-nav-item"><span class="dash-nav-icon">◐</span> Portfolio</div>
+        <div class="dash-nav-item"><span class="dash-nav-icon">◒</span> Analytics</div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-greeting">Good evening, Alex.</div>
+        <div class="dash-stats">
+          <div class="dash-stat">
+            <div class="dash-stat-label">Total Reach</div>
+            <div class="dash-stat-value">284k</div>
+            <div class="dash-stat-change">↑ 12% this week</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">Scheduled Posts</div>
+            <div class="dash-stat-value">7</div>
+            <div class="dash-stat-change">Next: Tomorrow 9am</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">Brand Offers</div>
+            <div class="dash-stat-value">3</div>
+            <div class="dash-stat-change">2 new this week</div>
+          </div>
+        </div>
+        <div class="dash-content-row">
+          <div class="dash-card">
+            <div class="dash-card-title">Upcoming Content</div>
+            <div class="content-item">
+              <div class="content-pill tt">TT</div>
+              <div class="content-name">Morning routine reel</div>
+              <div class="content-status">Tomorrow</div>
+            </div>
+            <div class="content-item">
+              <div class="content-pill ig">IG</div>
+              <div class="content-name">Brand collab — Glow Co.</div>
+              <div class="content-status">Wed</div>
+            </div>
+            <div class="content-item">
+              <div class="content-pill tt">TT</div>
+              <div class="content-name">Day in my life series</div>
+              <div class="content-status">Thu</div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Brand Opportunities</div>
+            <div class="brand-item">
+              <div class="brand-logo">LX</div>
+              <div class="brand-info">
+                <div class="brand-name">Luxe Skincare</div>
+                <div class="brand-budget">$800 · Lifestyle</div>
+              </div>
+              <div class="brand-action">Apply →</div>
+            </div>
+            <div class="brand-item">
+              <div class="brand-logo">NV</div>
+              <div class="brand-info">
+                <div class="brand-name">Nova Apparel</div>
+                <div class="brand-budget">$1,200 · Fashion</div>
+              </div>
+              <div class="brand-action">Apply →</div>
+            </div>
+            <div class="brand-item">
+              <div class="brand-logo">AC</div>
+              <div class="brand-info">
+                <div class="brand-name">Acore Fitness</div>
+                <div class="brand-budget">$600 · Wellness</div>
+              </div>
+              <div class="brand-action">Apply →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="line-divider"></div>
+  <h2 class="cta-title">Your creative era<br><em>starts here</em></h2>
+  <p class="cta-sub">Join the waitlist. Be first to shape what Serenex becomes.</p>
+  <div class="cta-form" id="waitlistForm">
+    <input type="email" class="cta-input" id="emailInput" placeholder="your@email.com" required>
+    <button class="cta-btn" id="submitBtn" onclick="submitWaitlist(event)">Join Waitlist</button>
+  </div>
+  <p class="form-success" id="formSuccess">✦ You're on the list — we'll be in touch.</p>
+</section>
+
+<footer>
+  <div class="footer-logo">Serenex</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+    <a href="auth-brand.html">For Brands</a>
+  </div>
+  <div class="footer-copy">© 2025 Serenex</div>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Hover effects
+  document.querySelectorAll('a, button, .feature-card, .dash-nav-item').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+      ring.style.width = '48px';
+      ring.style.height = '48px';
+      ring.style.borderColor = 'rgba(124,111,212,0.7)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+      ring.style.width = '32px';
+      ring.style.height = '32px';
+      ring.style.borderColor = 'rgba(124,111,212,0.4)';
+    });
+  });
+
+  // Scroll fade-in
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feature-card, .dash-card, .dash-stat').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(el);
+  });
+
+  // Feature slider
+  const slider = document.getElementById('featuresSlider');
+  const dots = document.querySelectorAll('.slider-dot');
+  const cardWidth = 382;
+  let current = 0;
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(index, 5));
+    slider.scrollTo({ left: current * cardWidth, behavior: 'smooth' });
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  document.getElementById('nextBtn').onclick = () => goTo(current + 1);
+  document.getElementById('prevBtn').onclick = () => goTo(current - 1);
+
+  // Drag to scroll
+  let isDown = false, startX, scrollLeft;
+  slider.addEventListener('mousedown', e => { isDown = true; startX = e.pageX - slider.offsetLeft; scrollLeft = slider.scrollLeft; });
+  slider.addEventListener('mouseleave', () => isDown = false);
+  slider.addEventListener('mouseup', () => isDown = false);
+  slider.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - slider.offsetLeft;
+    slider.scrollLeft = scrollLeft - (x - startX) * 1.5;
+  });
+
+  slider.addEventListener('scroll', () => {
+    const idx = Math.round(slider.scrollLeft / cardWidth);
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    current = idx;
+  });
+
+  async function submitWaitlist(e) {
+    e.preventDefault();
+    const email = document.getElementById('emailInput').value;
+    const btn = document.getElementById('submitBtn');
+    const success = document.getElementById('formSuccess');
+    if (!email) return;
+    btn.textContent = 'Joining...';
+    btn.disabled = true;
+    try {
+      const res = await fetch('https://formspree.io/f/mwvnzgpv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      if (res.ok) {
+        document.getElementById('waitlistForm').style.display = 'none';
+        success.classList.add('visible');
+      } else {
+        btn.textContent = 'Try Again';
+        btn.disabled = false;
+      }
+    } catch {
+      btn.textContent = 'Try Again';
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>

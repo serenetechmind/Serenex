@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenex — Brand Deals</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #080810; --deep: #0d0d1a; --navy: #0f1535; --indigo: #2d3a8c;
+    --violet: #4a3f8f; --accent: #7c6fd4; --gray: #8a8a9a; --muted: #3a3a52;
+    --silver: #c4c4d4; --white: #f0f0f8; --border: rgba(255,255,255,0.06);
+    --gold: #d4a843; --green: #6fcf97; --tt: #64c8b4; --ig: #c47de0;
+  }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; background: var(--deep); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; transition: transform 0.3s ease; }
+  .sidebar-logo { padding: 28px 24px 24px; border-bottom: 1px solid var(--border); font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; letter-spacing: 0.25em; text-transform: uppercase; }
+  .sidebar-section { padding: 24px 16px 8px; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin: 2px 8px; border-radius: 3px; font-size: 13px; color: var(--gray); cursor: pointer; transition: all 0.2s; text-decoration: none; }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--silver); }
+  .nav-item.active { background: rgba(124,111,212,0.12); color: var(--white); }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .sidebar-footer { margin-top: auto; padding: 20px 16px; border-top: 1px solid var(--border); }
+  .user-badge { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--indigo), var(--violet)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-family: 'Cormorant Garamond', serif; flex-shrink: 0; }
+  .user-name { font-size: 13px; color: var(--silver); }
+  .user-plan { font-size: 10px; color: var(--muted); }
+  .sidebar-overlay { visibility: hidden; opacity: 0; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 49; transition: opacity 0.3s ease, visibility 0.3s ease; }
+  .sidebar-overlay.open { visibility: visible; opacity: 1; }
+
+  .main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* TOPBAR */
+  .topbar { padding: 20px 40px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: rgba(8,8,16,0.8); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 40; }
+  .topbar-left h1 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; }
+  .topbar-left p { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .switch-btn { padding: 9px 18px; background: transparent; border: 1px solid var(--border); color: var(--gray); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+  .switch-btn:hover { border-color: var(--accent); color: var(--white); }
+
+  .content { padding: 32px 40px; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: var(--deep); border: 1px solid var(--border); padding: 20px 24px; position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; transition: opacity 0.3s; }
+  .stat-card:hover::after { opacity: 1; }
+  .stat-label { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--gray); margin-top: 6px; }
+
+  /* PAGE TABS */
+  .page-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+  .page-tab { padding: 12px 20px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; margin-bottom: -1px; }
+  .page-tab:hover { color: var(--silver); }
+  .page-tab.active { color: var(--white); border-bottom-color: var(--accent); }
+
+  /* FILTERS */
+  .filters-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--deep); border: 1px solid var(--border); padding: 9px 14px; flex: 1; max-width: 300px; transition: border-color 0.2s; }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-input { background: transparent; border: none; outline: none; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 300; width: 100%; }
+  .search-input::placeholder { color: var(--muted); }
+  .filter-select { background: var(--deep); border: 1px solid var(--border); padding: 8px 32px 8px 12px; color: var(--silver); font-family: 'DM Sans', sans-serif; font-size: 12px; outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+  .filter-select option { background: #0d0d1a; }
+
+  /* DEALS GRID */
+  .deals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+
+  .deal-card { background: var(--deep); border: 1px solid var(--border); cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+  .deal-card:hover { border-color: rgba(124,111,212,0.4); transform: translateY(-3px); }
+  .deal-card.featured { border-color: rgba(212,168,67,0.25); }
+  .deal-card.featured:hover { border-color: var(--gold); }
+
+  .deal-top { padding: 20px 20px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+  .brand-logo { width: 48px; height: 48px; background: linear-gradient(135deg, var(--navy), var(--indigo)); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--silver); flex-shrink: 0; }
+  .deal-badge-stack { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+  .d-badge { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
+  .d-badge.feat { color: var(--gold); border-color: rgba(212,168,67,0.4); background: rgba(212,168,67,0.06); }
+  .d-badge.new { color: var(--green); border-color: rgba(111,207,151,0.4); background: rgba(111,207,151,0.06); }
+  .d-badge.closing { color: #e07070; border-color: rgba(224,112,112,0.4); background: rgba(224,112,112,0.06); }
+
+  .deal-body { padding: 14px 20px 16px; }
+  .brand-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; margin-bottom: 4px; }
+  .deal-title { font-size: 13px; color: var(--gray); margin-bottom: 12px; line-height: 1.5; }
+  .deal-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .meta-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .meta-value { font-size: 13px; color: var(--white); }
+  .meta-value.budget { color: var(--green); font-family: 'Cormorant Garamond', serif; font-size: 18px; }
+  .plat-tags { display: flex; gap: 6px; }
+  .plat-tag { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
+  .plat-tag.tt { color: var(--tt); border-color: rgba(100,200,180,0.3); background: rgba(100,200,180,0.06); }
+  .plat-tag.ig { color: var(--ig); border-color: rgba(196,125,224,0.3); background: rgba(196,125,224,0.06); }
+  .plat-tag.both { color: var(--accent); border-color: rgba(124,111,212,0.3); background: rgba(124,111,212,0.06); }
+
+  .deal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .deal-deadline { font-size: 11px; color: var(--muted); }
+  .deal-deadline span { color: var(--silver); }
+  .btn-apply { padding: 8px 20px; background: var(--accent); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-apply:hover { background: var(--violet); }
+  .btn-apply.applied { background: rgba(111,207,151,0.1); color: var(--green); border: 1px solid rgba(111,207,151,0.3); cursor: default; }
+
+  /* APPLICATIONS TABLE */
+  .apps-section { display: none; }
+  .apps-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .apps-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; }
+  .apps-table { width: 100%; border-collapse: collapse; }
+  .apps-table th { text-align: left; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 300; }
+  .apps-table td { padding: 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--silver); vertical-align: middle; }
+  .apps-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .status-pill { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border: 1px solid; white-space: nowrap; }
+  .status-pill.pending { color: var(--gold); border-color: rgba(212,168,67,0.3); background: rgba(212,168,67,0.08); }
+  .status-pill.reviewing { color: var(--accent); border-color: rgba(124,111,212,0.3); background: rgba(124,111,212,0.08); }
+  .status-pill.accepted { color: var(--green); border-color: rgba(111,207,151,0.3); background: rgba(111,207,151,0.08); }
+  .status-pill.declined { color: #e07070; border-color: rgba(224,112,112,0.3); background: rgba(224,112,112,0.08); }
+
+  /* MATCH SCORE */
+  .match-score { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .match-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 60px 24px; color: var(--muted); }
+
+  /* MODALS */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--deep); border: 1px solid rgba(124,111,212,0.2); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.25s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { padding: 22px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; }
+  .modal-close { width: 32px; height: 32px; border: 1px solid var(--border); background: transparent; color: var(--gray); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .modal-close:hover { border-color: var(--accent); color: var(--white); }
+  .modal-body { padding: 28px; }
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .form-input, .form-textarea { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 11px 14px; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 300; outline: none; transition: border-color 0.2s; }
+  .form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .modal-footer { padding: 18px 28px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-cancel { padding: 9px 18px; background: transparent; border: 1px solid var(--border); color: var(--gray); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+  .btn-cancel:hover { color: var(--white); }
+  .btn-save { padding: 9px 22px; background: var(--accent); border: none; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-save:hover { background: var(--violet); }
+
+  /* Deal detail */
+  .deal-detail-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .deal-detail-logo { width: 56px; height: 56px; background: linear-gradient(135deg, var(--navy), var(--indigo)); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 22px; }
+  .deal-detail-name { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; }
+  .deal-detail-niche { font-size: 12px; color: var(--gray); }
+  .deal-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .detail-chip { background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 12px 14px; }
+  .detail-chip-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .detail-chip-value { font-size: 14px; color: var(--white); }
+  .detail-chip-value.hi { color: var(--green); font-family: 'Cormorant Garamond', serif; font-size: 22px; }
+  .deal-desc-text { font-size: 13px; color: var(--gray); line-height: 1.8; margin-bottom: 20px; }
+
+  /* MOBILE */
+  .mobile-menu-btn { display: none; position: fixed; top: 16px; left: 16px; z-index: 100; width: 40px; height: 40px; background: var(--deep); border: 1px solid var(--border); color: var(--white); font-size: 18px; cursor: pointer; align-items: center; justify-content: center; }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-logo { padding-left: 60px; }
+    .main { margin-left: 0; }
+    .mobile-menu-btn { display: flex; }
+    .topbar { padding: 14px 16px 14px 64px; gap: 8px; }
+    .topbar-left h1 { font-size: 18px; white-space: nowrap; }
+    .topbar-left p { display: none; }
+    .content { padding: 20px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .deals-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .deal-detail-grid { grid-template-columns: 1fr 1fr; }
+    .apps-table th:nth-child(3), .apps-table td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo" href="index.html">Serenex</div>
+  <div class="sidebar-section">Workspace</div>
+  <a class="nav-item" href="serenex-workspace.html"><span class="nav-icon">◈</span> Content Plan</a>
+  <a class="nav-item" href="serenex-templates.html"><span class="nav-icon">◫</span> Templates</a>
+  <a class="nav-item"><span class="nav-icon">◎</span> Collaborators</a>
+  <div class="sidebar-section">Discover</div>
+  <a class="nav-item" href="serenex-store.html"><span class="nav-icon">◈</span> Store</a>
+  <a class="nav-item" href="serenex-challenges.html"><span class="nav-icon">◉</span> Challenges</a>
+  <a class="nav-item" href="serenex-chat.html"><span class="nav-icon">◬</span> Chat</a>
+  <div class="sidebar-section">Growth</div>
+  <a class="nav-item active"><span class="nav-icon">◑</span> Brand Deals</a>
+  <a class="nav-item"><span class="nav-icon">◐</span> Portfolio</a>
+  <a class="nav-item" href="serenex-ai-feedback.html"><span class="nav-icon">✦</span> AI Feedback</a>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="user-avatar">A</div>
+      <div><div class="user-name">Alex Creator</div><div class="user-plan">Pro Plan</div></div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Brand Deals</h1>
+      <p>Find and apply for brand collaborations that fit your content</p>
+    </div>
+    <button class="switch-btn" onclick="window.location.href='serenex-brand-deals-brand.html'">Switch to Brand View →</button>
+  </div>
+
+  <div class="content">
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Live Deals</div><div class="stat-value" id="statDeals">0</div><div class="stat-sub">Open now</div></div>
+      <div class="stat-card"><div class="stat-label">Applied</div><div class="stat-value" id="statApplied">0</div><div class="stat-sub">Your applications</div></div>
+      <div class="stat-card"><div class="stat-label">Total Budget</div><div class="stat-value" id="statBudget">$0</div><div class="stat-sub">Available this month</div></div>
+      <div class="stat-card"><div class="stat-label">Best Match</div><div class="stat-value" id="statMatch" style="color:var(--green)">—</div><div class="stat-sub">Top deal for you</div></div>
+    </div>
+
+    <div class="page-tabs">
+      <button class="page-tab active" onclick="setTab('browse', this)">Browse Deals</button>
+      <button class="page-tab" onclick="setTab('applications', this)">My Applications</button>
+      <button class="page-tab" onclick="setTab('saved', this)">Saved</button>
+    </div>
+
+    <!-- BROWSE -->
+    <div id="tab-browse">
+      <div class="filters-bar">
+        <div class="search-box">
+          <span style="color:var(--muted);font-size:13px">⊙</span>
+          <input type="text" class="search-input" placeholder="Search brands, niches..." oninput="filterDeals(this.value)">
+        </div>
+        <select class="filter-select" onchange="applyFilters()" id="nicheFilter">
+          <option value="">All Niches</option>
+          <option>Lifestyle</option><option>Fashion</option><option>Beauty</option>
+          <option>Fitness</option><option>Food</option><option>Tech</option>
+          <option>Travel</option><option>Finance</option><option>Gaming</option>
+        </select>
+        <select class="filter-select" onchange="applyFilters()" id="platformFilter">
+          <option value="">All Platforms</option>
+          <option value="tt">TikTok</option>
+          <option value="ig">Instagram</option>
+          <option value="both">TikTok + IG</option>
+        </select>
+        <select class="filter-select" onchange="applyFilters()" id="budgetFilter">
+          <option value="">Any Budget</option>
+          <option value="0-500">Under $500</option>
+          <option value="500-1000">$500–$1,000</option>
+          <option value="1000-2500">$1,000–$2,500</option>
+          <option value="2500+">$2,500+</option>
+        </select>
+      </div>
+      <div class="deals-grid" id="dealsGrid"></div>
+    </div>
+
+    <!-- APPLICATIONS -->
+    <div id="tab-applications" class="apps-section">
+      <div class="apps-header">
+        <div class="apps-title">My Applications</div>
+      </div>
+      <table class="apps-table">
+        <thead><tr><th>Brand</th><th>Deal</th><th>Budget</th><th>Applied</th><th>Status</th></tr></thead>
+        <tbody id="appsBody"></tbody>
+      </table>
+      <div class="empty-state" id="appsEmpty" style="display:none">
+        <div style="font-size:32px;margin-bottom:12px">◌</div>
+        <div style="font-size:13px">No applications yet — browse deals and apply</div>
+      </div>
+    </div>
+
+    <!-- SAVED -->
+    <div id="tab-saved" class="apps-section">
+      <div class="apps-header"><div class="apps-title">Saved Deals</div></div>
+      <div class="deals-grid" id="savedGrid"></div>
+      <div class="empty-state" id="savedEmpty" style="display:none">
+        <div style="font-size:32px;margin-bottom:12px">◌</div>
+        <div style="font-size:13px">No saved deals yet — bookmark deals to find them here</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- DEAL DETAIL MODAL -->
+<div class="modal-overlay" id="dealModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="dealModalTitle">Deal Details</div>
+      <button class="modal-close" onclick="closeDealModal()">✕</button>
+    </div>
+    <div class="modal-body" id="dealModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="dealSaveBtn" onclick="toggleSaveDeal()">♡ Save</button>
+      <button class="btn-save" id="dealApplyBtn" onclick="applyFromModal()">Apply Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY MODAL -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Apply for Deal</div>
+      <button class="modal-close" onclick="closeApplyModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Why are you a great fit?</label>
+        <textarea class="form-textarea" id="applyPitch" placeholder="Tell the brand about your audience, content style, and why this collaboration makes sense..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Follower Count</label>
+          <input type="text" class="form-input" id="applyFollowers" placeholder="e.g. 48,000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Avg. Engagement Rate</label>
+          <input type="text" class="form-input" id="applyEngagement" placeholder="e.g. 6.2%">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Portfolio / Profile Link</label>
+        <input type="text" class="form-input" id="applyPortfolio" placeholder="Your TikTok, IG, or Serenex portfolio URL">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeApplyModal()">Cancel</button>
+      <button class="btn-save" onclick="submitApplication()">Submit Application</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const seedDeals = [
+    { id: 'd1', brand: 'Luxe Skincare', initial: 'LX', niche: 'Beauty', title: 'Summer glow campaign — 1x TikTok + 1x IG Reel', desc: 'We are looking for lifestyle and beauty creators to feature our new summer serum line. Content should feel natural, authentic, and educational — show the product in your daily routine.', budget: '$800', budgetNum: 800, platform: 'both', followers: '10K+', deadline: '2026-03-15', featured: true, isNew: false },
+    { id: 'd2', brand: 'Nova Apparel', initial: 'NV', niche: 'Fashion', title: 'Spring collection drop — 2x Instagram posts', desc: 'Fashion-forward creators wanted for our spring drop. We want bold, editorial-style content that shows off the versatility of our pieces. Full creative freedom given.', budget: '$1,200', budgetNum: 1200, platform: 'ig', followers: '5K+', deadline: '2026-03-20', featured: false, isNew: true },
+    { id: 'd3', brand: 'Acore Fitness', initial: 'AC', niche: 'Fitness', title: 'Workout supplement review — TikTok only', desc: 'Share your honest review of our pre-workout formula. We want gym creators who can demonstrate the product before and during a workout session. Must include affiliate link in bio.', budget: '$600', budgetNum: 600, platform: 'tt', followers: '1K+', deadline: '2026-03-10', featured: false, isNew: false },
+    { id: 'd4', brand: 'Wanderlust Co', initial: 'WC', niche: 'Travel', title: 'Travel kit unboxing — TikTok + Reel', desc: 'We are launching a new travel essentials kit and want creators who travel frequently to unbox and feature it on their channels. Bonus for creators with international travel content.', budget: '$950', budgetNum: 950, platform: 'both', followers: '10K+', deadline: '2026-03-25', featured: true, isNew: true },
+    { id: 'd5', brand: 'Byte Finance', initial: 'BF', niche: 'Finance', title: 'Personal finance app feature — 1x TikTok', desc: 'Looking for finance, business, or hustle creators to feature our budgeting app in a short-form video. Content should be informative and relatable to young adults managing money.', budget: '$2,000', budgetNum: 2000, platform: 'tt', followers: '50K+', deadline: '2026-04-01', featured: false, isNew: false },
+    { id: 'd6', brand: 'Solis Tech', initial: 'ST', niche: 'Tech', title: 'Smart home device launch — Multi-platform', desc: 'Tech creators wanted for our new smart home product. We want creative, lifestyle-integrated content that shows the product solving real everyday problems. Full product gifted.', budget: '$2,500', budgetNum: 2500, platform: 'both', followers: '100K+', deadline: '2026-04-10', featured: true, isNew: true },
+  ];
+
+  let deals = [...seedDeals, ...JSON.parse(localStorage.getItem('serenex_brand_deals') || '[]')];
+  let applications = JSON.parse(localStorage.getItem('serenex_applications') || '[]');
+  let savedDeals = JSON.parse(localStorage.getItem('serenex_saved_deals') || '[]');
+  let searchQ = '', filters = { niche: '', platform: '', budget: '' };
+  let activeDealId = null;
+
+  function getFiltered() {
+    return deals.filter(d => {
+      const ms = searchQ === '' || d.brand.toLowerCase().includes(searchQ) || d.niche.toLowerCase().includes(searchQ) || d.title.toLowerCase().includes(searchQ);
+      const mn = filters.niche === '' || d.niche === filters.niche;
+      const mp = filters.platform === '' || d.platform === filters.platform;
+      const mb = filters.budget === '' || checkBudget(d.budgetNum, filters.budget);
+      return ms && mn && mp && mb;
+    });
+  }
+
+  function checkBudget(n, r) {
+    if (r === '0-500') return n < 500;
+    if (r === '500-1000') return n >= 500 && n <= 1000;
+    if (r === '1000-2500') return n > 1000 && n <= 2500;
+    if (r === '2500+') return n > 2500;
+    return true;
+  }
+
+  function filterDeals(q) { searchQ = q.toLowerCase(); renderDeals(); }
+  function applyFilters() {
+    filters.niche = document.getElementById('nicheFilter').value;
+    filters.platform = document.getElementById('platformFilter').value;
+    filters.budget = document.getElementById('budgetFilter').value;
+    renderDeals();
+  }
+
+  function setTab(tab, btn) {
+    document.querySelectorAll('.page-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-browse').style.display = tab === 'browse' ? 'block' : 'none';
+    document.getElementById('tab-applications').style.display = tab === 'applications' ? 'block' : 'none';
+    document.getElementById('tab-saved').style.display = tab === 'saved' ? 'block' : 'none';
+    if (tab === 'applications') renderApplications();
+    if (tab === 'saved') renderSaved();
+  }
+
+  function updateStats() {
+    const total = deals.reduce((s, d) => s + d.budgetNum, 0);
+    const topDeal = [...deals].sort((a, b) => b.budgetNum - a.budgetNum)[0];
+    document.getElementById('statDeals').textContent = deals.length;
+    document.getElementById('statApplied').textContent = applications.length;
+    document.getElementById('statBudget').textContent = '$' + total.toLocaleString();
+    document.getElementById('statMatch').textContent = topDeal ? topDeal.budget : '—';
+  }
+
+  function renderDealCard(d) {
+    const applied = applications.some(a => a.dealId === d.id);
+    const platLabel = { tt: 'TikTok', ig: 'Instagram', both: 'TikTok + IG' }[d.platform] || d.platform;
+    const daysLeft = d.deadline ? Math.ceil((new Date(d.deadline) - new Date()) / 86400000) : null;
+    const isClosing = daysLeft !== null && daysLeft <= 5;
+    return `
+      <div class="deal-card ${d.featured ? 'featured' : ''}" onclick="openDealModal('${d.id}')">
+        <div class="deal-top">
+          <div class="brand-logo">${d.initial}</div>
+          <div class="deal-badge-stack">
+            ${d.featured ? `<span class="d-badge feat">✦ Featured</span>` : ''}
+            ${d.isNew ? `<span class="d-badge new">New</span>` : ''}
+            ${isClosing ? `<span class="d-badge closing">Closing Soon</span>` : ''}
+          </div>
+        </div>
+        <div class="deal-body">
+          <div class="brand-name">${d.brand}</div>
+          <div class="deal-title">${d.title}</div>
+          <div class="deal-meta">
+            <div><div class="meta-label">Budget</div><div class="meta-value budget">${d.budget}</div></div>
+            <div><div class="meta-label">Min. Followers</div><div class="meta-value">${d.followers}</div></div>
+            <div><div class="meta-label">Niche</div><div class="meta-value">${d.niche}</div></div>
+            <div><div class="meta-label">Deadline</div><div class="meta-value">${d.deadline ? new Date(d.deadline + 'T00:00:00').toLocaleDateString('en-US', {month:'short',day:'numeric'}) : 'Open'}</div></div>
+          </div>
+          <div class="plat-tags"><span class="plat-tag ${d.platform}">${platLabel}</span></div>
+        </div>
+        <div class="deal-footer">
+          <div class="deal-deadline">${daysLeft !== null ? `<span>${daysLeft}</span> days left` : 'Open'}</div>
+          <button class="btn-apply ${applied ? 'applied' : ''}" onclick="event.stopPropagation(); ${applied ? '' : `openApplyModal('${d.id}')`}">${applied ? '✓ Applied' : 'Apply'}</button>
+        </div>
+      </div>`;
+  }
+
+  function renderDeals() {
+    const grid = document.getElementById('dealsGrid');
+    const filtered = getFiltered();
+    grid.innerHTML = filtered.length ? filtered.map(d => renderDealCard(d)).join('') : `<div class="empty-state" style="grid-column:1/-1"><div style="font-size:32px;margin-bottom:12px">◌</div><div style="font-size:13px">No deals match your filters</div></div>`;
+  }
+
+  function renderApplications() {
+    const body = document.getElementById('appsBody');
+    const empty = document.getElementById('appsEmpty');
+    if (!applications.length) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    body.innerHTML = applications.map(a => {
+      const d = deals.find(d => d.id === a.dealId); if (!d) return '';
+      return `<tr>
+        <td><strong style="color:var(--white)">${d.brand}</strong></td>
+        <td style="color:var(--gray)">${d.title.slice(0, 38)}...</td>
+        <td style="color:var(--green);font-family:'Cormorant Garamond',serif;font-size:18px">${d.budget}</td>
+        <td>${new Date(a.timestamp).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td>
+        <td><span class="status-pill ${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderSaved() {
+    const grid = document.getElementById('savedGrid');
+    const empty = document.getElementById('savedEmpty');
+    const saved = deals.filter(d => savedDeals.includes(d.id));
+    if (!saved.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    grid.innerHTML = saved.map(d => renderDealCard(d)).join('');
+  }
+
+  function openDealModal(id) {
+    activeDealId = id;
+    const d = deals.find(d => d.id === id);
+    const applied = applications.some(a => a.dealId === id);
+    const isSaved = savedDeals.includes(id);
+    const platLabel = { tt: 'TikTok', ig: 'Instagram', both: 'TikTok + Instagram' }[d.platform] || d.platform;
+    document.getElementById('dealModalTitle').textContent = d.brand;
+    document.getElementById('dealModalBody').innerHTML = `
+      <div class="deal-detail-top">
+        <div class="deal-detail-logo">${d.initial}</div>
+        <div><div class="deal-detail-name">${d.brand}</div><div class="deal-detail-niche">${d.niche}</div></div>
+      </div>
+      <p class="deal-desc-text">${d.desc}</p>
+      <div class="deal-detail-grid">
+        <div class="detail-chip"><div class="detail-chip-label">Budget</div><div class="detail-chip-value hi">${d.budget}</div></div>
+        <div class="detail-chip"><div class="detail-chip-label">Platform</div><div class="detail-chip-value">${platLabel}</div></div>
+        <div class="detail-chip"><div class="detail-chip-label">Min. Followers</div><div class="detail-chip-value">${d.followers}</div></div>
+        <div class="detail-chip"><div class="detail-chip-label">Deadline</div><div class="detail-chip-value">${d.deadline ? new Date(d.deadline + 'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : 'Open'}</div></div>
+      </div>`;
+    const saveBtn = document.getElementById('dealSaveBtn');
+    saveBtn.textContent = isSaved ? '♥ Saved' : '♡ Save';
+    saveBtn.style.color = isSaved ? 'var(--accent)' : '';
+    const applyBtn = document.getElementById('dealApplyBtn');
+    if (applied) { applyBtn.textContent = '✓ Applied'; applyBtn.style.cursor = 'default'; applyBtn.style.opacity = '0.6'; }
+    else { applyBtn.textContent = 'Apply Now'; applyBtn.style.cursor = 'pointer'; applyBtn.style.opacity = '1'; }
+    document.getElementById('dealModal').classList.add('open');
+  }
+
+  function closeDealModal() { document.getElementById('dealModal').classList.remove('open'); }
+
+  function toggleSaveDeal() {
+    if (savedDeals.includes(activeDealId)) {
+      savedDeals = savedDeals.filter(s => s !== activeDealId);
+    } else {
+      savedDeals.push(activeDealId);
+    }
+    localStorage.setItem('serenex_saved_deals', JSON.stringify(savedDeals));
+    const isSaved = savedDeals.includes(activeDealId);
+    const btn = document.getElementById('dealSaveBtn');
+    btn.textContent = isSaved ? '♥ Saved' : '♡ Save';
+    btn.style.color = isSaved ? 'var(--accent)' : '';
+    renderDeals();
+  }
+
+  function applyFromModal() {
+    if (applications.some(a => a.dealId === activeDealId)) return;
+    closeDealModal();
+    openApplyModal(activeDealId);
+  }
+
+  function openApplyModal(id) {
+    activeDealId = id;
+    ['applyPitch','applyFollowers','applyEngagement','applyPortfolio'].forEach(f => document.getElementById(f).value = '');
+    document.getElementById('applyModal').classList.add('open');
+  }
+  function closeApplyModal() { document.getElementById('applyModal').classList.remove('open'); }
+
+  function submitApplication() {
+    const pitch = document.getElementById('applyPitch').value.trim();
+    if (!pitch) { document.getElementById('applyPitch').focus(); return; }
+    applications.push({ dealId: activeDealId, pitch, followers: document.getElementById('applyFollowers').value, engagement: document.getElementById('applyEngagement').value, portfolio: document.getElementById('applyPortfolio').value, status: 'pending', timestamp: Date.now() });
+    localStorage.setItem('serenex_applications', JSON.stringify(applications));
+    closeApplyModal();
+    updateStats();
+    renderDeals();
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+
+  [document.getElementById('dealModal'), document.getElementById('applyModal')].forEach(el => {
+    el.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+  });
+
+  updateStats();
+  renderDeals();
+</script>
+</body>
+</html>

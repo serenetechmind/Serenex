@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenex — Templates</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #080810;
+    --deep: #0d0d1a;
+    --navy: #0f1535;
+    --indigo: #2d3a8c;
+    --violet: #4a3f8f;
+    --accent: #7c6fd4;
+    --gray: #8a8a9a;
+    --muted: #3a3a52;
+    --silver: #c4c4d4;
+    --white: #f0f0f8;
+    --border: rgba(255,255,255,0.06);
+    --tt: #64c8b4;
+    --ig: #c47de0;
+    --substack: #f0a050;
+    --medium: #78c878;
+    --blog: #60b0e0;
+    --newsletter: #e07890;
+    --gold: #d4a843;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 240px;
+    background: var(--deep);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    transition: transform 0.3s ease;
+    will-change: transform;
+  }
+  .sidebar-logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar-logo {
+      padding-left: 60px;
+    }
+  }
+  .sidebar-section {
+    padding: 24px 16px 8px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    margin: 2px 8px;
+    border-radius: 3px;
+    font-size: 13px;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--silver); }
+  .nav-item.active { background: rgba(124,111,212,0.12); color: var(--white); }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; opacity: 0.8; }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 20px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .user-badge { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-family: 'Cormorant Garamond', serif; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; color: var(--silver); }
+  .user-plan { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+
+  /* MAIN */
+  .main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  .topbar {
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(8,8,16,0.8);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-left h1 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; }
+  .topbar-left p { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .topbar-right { display: flex; gap: 12px; align-items: center; }
+
+  .btn-new {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 20px;
+    background: var(--accent); color: var(--white); border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-new:hover { background: var(--violet); }
+
+  .content { padding: 32px 40px; flex: 1; }
+
+  /* SEARCH + TABS ROW */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    flex: 1;
+    max-width: 360px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-icon { color: var(--muted); font-size: 14px; }
+  .search-input {
+    background: transparent; border: none; outline: none;
+    color: var(--white); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 300; width: 100%;
+  }
+  .search-input::placeholder { color: var(--muted); }
+
+  .view-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .view-btn {
+    padding: 8px 16px; font-size: 18px;
+    color: var(--gray); background: transparent; border: none;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .view-btn.active { background: rgba(124,111,212,0.15); color: var(--white); }
+
+  /* CATEGORY TABS */
+  .category-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .category-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    padding: 12px 20px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+  .cat-tab:hover { color: var(--silver); }
+  .cat-tab.active { color: var(--white); border-bottom-color: var(--accent); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    margin-top: 32px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-title-small {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--white);
+  }
+  .section-count { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; }
+
+  /* GRID VIEW */
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .template-card {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .template-card:hover { border-color: rgba(124,111,212,0.35); transform: translateY(-3px); }
+  .template-card.premium { border-color: rgba(212,168,67,0.2); }
+  .template-card.premium:hover { border-color: rgba(212,168,67,0.5); }
+
+  .card-top {
+    padding: 24px 24px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid;
+  }
+  .badge.tt { color: var(--tt); border-color: rgba(100,200,180,0.3); background: rgba(100,200,180,0.06); }
+  .badge.ig { color: var(--ig); border-color: rgba(196,125,224,0.3); background: rgba(196,125,224,0.06); }
+  .badge.substack { color: var(--substack); border-color: rgba(240,160,80,0.3); background: rgba(240,160,80,0.06); }
+  .badge.medium { color: var(--medium); border-color: rgba(120,200,120,0.3); background: rgba(120,200,120,0.06); }
+  .badge.blog { color: var(--blog); border-color: rgba(96,176,224,0.3); background: rgba(96,176,224,0.06); }
+  .badge.newsletter { color: var(--newsletter); border-color: rgba(224,120,144,0.3); background: rgba(224,120,144,0.06); }
+  .badge.community { color: var(--accent); border-color: rgba(124,111,212,0.3); background: rgba(124,111,212,0.06); }
+  .badge.curated { color: var(--silver); border-color: rgba(196,196,212,0.3); background: rgba(196,196,212,0.06); }
+
+  .premium-badge {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); white-space: nowrap;
+  }
+
+  .card-body { padding: 16px 24px 20px; }
+  .card-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 400; margin-bottom: 8px; line-height: 1.3; }
+  .card-desc { font-size: 12px; color: var(--gray); line-height: 1.7; margin-bottom: 14px; }
+  .card-preview {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-style: italic;
+    margin-bottom: 16px;
+    max-height: 72px;
+    overflow: hidden;
+    position: relative;
+  }
+  .card-preview::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 24px;
+    background: linear-gradient(transparent, var(--deep));
+  }
+
+  .card-footer {
+    padding: 12px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-meta { display: flex; align-items: center; gap: 14px; }
+  .card-saves { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .card-rating { font-size: 11px; color: var(--gold); }
+  .card-author { font-size: 11px; color: var(--muted); }
+
+  .card-actions { display: flex; gap: 8px; }
+  .btn-use {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 6px 14px; background: var(--accent); color: var(--white);
+    border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .btn-use:hover { background: var(--violet); }
+  .btn-save-tpl {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 6px 12px; background: transparent;
+    color: var(--gray); border: 1px solid var(--border);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-save-tpl:hover, .btn-save-tpl.saved { border-color: var(--accent); color: var(--accent); }
+
+  /* LOCK OVERLAY for premium */
+  .lock-overlay {
+    position: absolute; inset: 0;
+    background: rgba(8,8,16,0.75);
+    backdrop-filter: blur(2px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px; cursor: pointer;
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .template-card.premium:hover .lock-overlay { opacity: 1; }
+  .lock-icon { font-size: 24px; color: var(--gold); }
+  .lock-text { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); }
+  .lock-sub { font-size: 11px; color: var(--gray); }
+
+  /* LIST VIEW */
+  .templates-list { display: none; margin-bottom: 40px; }
+  .list-item {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    row-gap: 4px;
+    padding: 16px 20px;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    margin-bottom: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    align-items: center;
+  }
+  .list-item:hover { border-color: rgba(124,111,212,0.3); background: rgba(26,42,108,0.1); }
+  .list-item.premium { border-color: rgba(212,168,67,0.15); }
+
+  .list-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; color: var(--muted);
+    grid-row: 1 / 3;
+    text-align: right;
+    align-self: center;
+  }
+  .list-info { min-width: 0; grid-column: 2; grid-row: 1; }
+  .list-title { font-size: 14px; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-desc { font-size: 11px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; grid-column: 2; grid-row: 2; }
+  .list-badges { display: flex; gap: 6px; grid-column: 3; grid-row: 1; align-items: center; }
+  .list-meta { display: flex; align-items: center; gap: 8px; grid-column: 3; grid-row: 2; justify-content: flex-end; }
+  .list-actions { display: none; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    z-index: 200; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--deep);
+    border: 1px solid rgba(124,111,212,0.2);
+    width: 100%; max-width: 600px;
+    max-height: 90vh; overflow-y: auto;
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-header {
+    padding: 24px 28px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; }
+  .modal-close {
+    width: 32px; height: 32px; border: 1px solid var(--border);
+    background: transparent; color: var(--gray); cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--white); }
+  .modal-body { padding: 28px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); padding: 12px 14px;
+    color: var(--white); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 300; outline: none;
+    transition: border-color 0.2s; appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+  .form-select option { background: #0d0d1a; color: #f0f0f8; }
+  .form-textarea { resize: vertical; min-height: 180px; font-size: 13px; line-height: 1.7; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .share-toggle {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border); cursor: pointer;
+  }
+  .toggle-switch {
+    width: 36px; height: 20px; background: var(--muted);
+    border-radius: 10px; position: relative; transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle-switch.on { background: var(--accent); }
+  .toggle-switch::after {
+    content: ''; position: absolute;
+    width: 14px; height: 14px; background: white;
+    border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s;
+  }
+  .toggle-switch.on::after { transform: translateX(16px); }
+  .toggle-label { font-size: 13px; color: var(--silver); }
+  .toggle-sub { font-size: 11px; color: var(--muted); }
+
+  .modal-footer {
+    padding: 20px 28px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 12px;
+  }
+  .btn-cancel {
+    padding: 10px 20px; background: transparent; border: 1px solid var(--border);
+    color: var(--gray); font-family: 'DM Sans', sans-serif; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-cancel:hover { border-color: var(--gray); color: var(--white); }
+  .btn-save {
+    padding: 10px 24px; background: var(--accent); border: none;
+    color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 0.2s;
+  }
+  .btn-save:hover { background: var(--violet); }
+
+  /* USE MODAL */
+  .use-modal-content { padding: 28px; }
+  .use-template-text {
+    white-space: pre-wrap; font-size: 13px; color: var(--silver);
+    line-height: 1.8; background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border); padding: 20px;
+    max-height: 320px; overflow-y: auto; margin-bottom: 20px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* PREMIUM UPGRADE MODAL */
+  .upgrade-body { padding: 40px 28px; text-align: center; }
+  .upgrade-icon { font-size: 36px; margin-bottom: 16px; }
+  .upgrade-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; margin-bottom: 12px; }
+  .upgrade-desc { font-size: 13px; color: var(--gray); line-height: 1.7; margin-bottom: 28px; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .btn-upgrade {
+    padding: 14px 32px; background: linear-gradient(135deg, var(--gold), #b8882a);
+    color: var(--black); border: none; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: pointer; font-weight: 500; transition: opacity 0.2s;
+  }
+  .btn-upgrade:hover { opacity: 0.85; }
+
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 60px 24px; color: var(--muted); }
+  .empty-icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-text { font-size: 13px; }
+
+  /* Sidebar overlay for mobile */
+  .sidebar-overlay {
+    visibility: hidden;
+    opacity: 0;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.7);
+    z-index: 49;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .sidebar-overlay.open {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Mobile */
+  .mobile-menu-btn {
+    display: none; position: fixed; top: 16px; left: 16px; z-index: 100;
+    width: 40px; height: 40px; background: var(--deep); border: 1px solid var(--border);
+    color: var(--white); font-size: 18px; cursor: pointer;
+    align-items: center; justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .mobile-menu-btn { display: flex; }
+    .topbar { padding: 14px 16px 14px 64px; flex-wrap: nowrap; gap: 8px; }
+    .topbar-left h1 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-left p { display: none; }
+    .topbar-right { flex-shrink: 0; gap: 8px; }
+    .view-toggle { display: flex; }
+    .view-btn { padding: 8px 12px; font-size: 14px; }
+    .btn-new { padding: 8px 12px; font-size: 11px; white-space: nowrap; }
+    .content { padding: 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .templates-grid { grid-template-columns: 1fr; }
+    .list-desc { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo" href="index.html">Serenex</div>
+  <div class="sidebar-section">Workspace</div>
+  <a class="nav-item" href="serenex-workspace.html"><span class="nav-icon">◈</span> Content Plan</a>
+  <a class="nav-item active"><span class="nav-icon">◫</span> Templates</a>
+  <a class="nav-item"><span class="nav-icon">◎</span> Collaborators</a>
+  <div class="sidebar-section">Growth</div>
+  <a class="nav-item"><span class="nav-icon">◑</span> Brand Deals</a>
+  <a class="nav-item"><span class="nav-icon">◐</span> Portfolio</a>
+  <a class="nav-item"><span class="nav-icon">◒</span> Analytics</a>
+  <div class="sidebar-section">Admin</div>
+  <a class="nav-item" href="admin.html"><span class="nav-icon">⚙</span> Admin Panel</a>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="user-avatar">A</div>
+      <div>
+        <div class="user-name">Alex Creator</div>
+        <div class="user-plan">Pro Plan</div>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Templates</h1>
+      <p>Curated & community-built templates for creators and writers</p>
+    </div>
+    <div class="topbar-right">
+      <div class="view-toggle">
+        <button class="view-btn active" title="Grid" onclick="switchView('grid', this)">⊞</button>
+        <button class="view-btn" title="List" onclick="switchView('list', this)">☰</button>
+      </div>
+      <button class="btn-new" onclick="openCreateModal()">+ Create Template</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="controls">
+      <div class="search-box">
+        <span class="search-icon">⊙</span>
+        <input type="text" class="search-input" placeholder="Search templates..." oninput="filterTemplates(this.value)">
+      </div>
+    </div>
+
+    <div class="category-tabs" id="categoryTabs">
+      <button class="cat-tab active" onclick="setCategory('all', this)">All</button>
+      <button class="cat-tab" onclick="setCategory('social', this)">Social Content</button>
+      <button class="cat-tab" onclick="setCategory('written', this)">Written Content</button>
+      <button class="cat-tab" onclick="setCategory('hooks', this)">Hooks & Openers</button>
+      <button class="cat-tab" onclick="setCategory('captions', this)">Captions</button>
+      <button class="cat-tab" onclick="setCategory('outlines', this)">Article Outlines</button>
+      <button class="cat-tab" onclick="setCategory('newsletters', this)">Newsletters</button>
+      <button class="cat-tab" onclick="setCategory('community', this)">Community</button>
+      <button class="cat-tab" onclick="setCategory('saved', this)">Saved</button>
+    </div>
+
+    <div id="templatesContainer"></div>
+  </div>
+</main>
+
+<!-- CREATE TEMPLATE MODAL -->
+<div class="modal-overlay" id="createModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create Template</div>
+      <button class="modal-close" onclick="closeCreateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Template Name</label>
+        <input type="text" class="form-input" id="tplName" placeholder="Give your template a clear name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" class="form-input" id="tplDesc" placeholder="Briefly describe what this template is for">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="tplCategory">
+            <option value="hooks">Hook / Opener</option>
+            <option value="captions">Caption</option>
+            <option value="outlines">Article Outline</option>
+            <option value="newsletters">Newsletter</option>
+            <option value="social">Social Content</option>
+            <option value="written">Written Content</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Platform</label>
+          <select class="form-select" id="tplPlatform">
+            <optgroup label="Social">
+              <option value="tt">TikTok</option>
+              <option value="ig">Instagram</option>
+            </optgroup>
+            <optgroup label="Written">
+              <option value="substack">Substack</option>
+              <option value="medium">Medium</option>
+              <option value="blog">Blog</option>
+              <option value="newsletter">Newsletter</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Template Content</label>
+        <textarea class="form-textarea" id="tplContent" placeholder="Write your template here. Use [brackets] for fill-in-the-blank sections, e.g. [your niche], [main benefit], [call to action]..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Share with Community</label>
+        <div class="share-toggle" onclick="toggleShare()">
+          <div class="toggle-switch" id="shareToggle"></div>
+          <div>
+            <div class="toggle-label">Publish to community library</div>
+            <div class="toggle-sub">Other creators can discover, save, and rate your template</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn-save" onclick="saveTemplate()">Save Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- USE TEMPLATE MODAL -->
+<div class="modal-overlay" id="useModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="useModalTitle">Use Template</div>
+      <button class="modal-close" onclick="closeUseModal()">✕</button>
+    </div>
+    <div class="use-modal-content">
+      <div class="use-template-text" id="useTemplateText"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-cancel" onclick="copyTemplate()">Copy to Clipboard</button>
+        <button class="btn-save" onclick="closeUseModal()">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL -->
+<div class="modal-overlay" id="upgradeModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Premium Template</div>
+      <button class="modal-close" onclick="closeUpgradeModal()">✕</button>
+    </div>
+    <div class="upgrade-body">
+      <div class="upgrade-icon">✦</div>
+      <div class="upgrade-title">Unlock the full library</div>
+      <div class="upgrade-desc">This template is part of the Serenex Pro library. Upgrade to access hundreds of premium templates from top creators and writers.</div>
+      <button class="btn-upgrade">Upgrade to Pro</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Default curated templates
+  const curatedTemplates = [
+    {
+      id: 'c1', name: 'The Pattern Interrupt Hook',
+      desc: 'Stop the scroll instantly with an unexpected opening line that breaks expectations.',
+      category: 'hooks', platform: 'tt', type: 'curated',
+      content: `Stop. Before you scroll past this—\n\n[State a bold or counterintuitive claim about your niche]\n\nMost people think [common belief]. But here's what they're missing:\n\n[Your key insight or value proposition]\n\nStay till the end. You'll want to see this.`,
+      saves: 284, rating: 4.9, premium: false
+    },
+    {
+      id: 'c2', name: 'The Story-Value Caption',
+      desc: 'A caption framework that opens with a personal story and closes with a lesson.',
+      category: 'captions', platform: 'ig', type: 'curated',
+      content: `[Open with a specific moment or scene — set the scene in 1-2 sentences]\n\nI never expected [what happened next].\n\nBut it taught me something I think about every day:\n\n[Your key lesson or value in 2-3 sentences]\n\nIf you've ever felt [relatable emotion], this one's for you.\n\n[Call to action — save, share, comment]`,
+      saves: 412, rating: 4.8, premium: false
+    },
+    {
+      id: 'c3', name: 'The Deep Dive Article',
+      desc: 'A full article structure for long-form writers covering a complex topic with depth and clarity.',
+      category: 'outlines', platform: 'medium', type: 'curated',
+      content: `# [Article Title: The Bold Claim or Promise]\n\n## Introduction\n[Hook — open with a surprising fact, story, or question]\n[Context — why this matters right now]\n[Thesis — what the reader will learn]\n\n## Background / The Problem\n[Set the stage. What's the current situation?]\n[Why is this a problem or opportunity?]\n\n## Section 1: [First Key Point]\n[Argument + evidence]\n[Example or anecdote]\n[Takeaway]\n\n## Section 2: [Second Key Point]\n[Argument + evidence]\n[Example or anecdote]\n[Takeaway]\n\n## Section 3: [Third Key Point]\n[Argument + evidence]\n[Example or anecdote]\n[Takeaway]\n\n## Counterarguments\n[Steelman the opposing view]\n[Your rebuttal]\n\n## Conclusion\n[Restate the thesis in a new way]\n[What the reader should do or think differently]\n[Closing line — memorable, punchy]`,
+      saves: 196, rating: 4.7, premium: false
+    },
+    {
+      id: 'c4', name: 'The Weekly Newsletter',
+      desc: 'A proven newsletter structure that keeps subscribers engaged week after week.',
+      category: 'newsletters', platform: 'newsletter', type: 'curated',
+      content: `Subject: [One line that creates curiosity or promises value]\n\nHey [First Name],\n\n[Opening — 1-2 sentences. Conversational, warm. What's on your mind this week?]\n\n---\n\n✦ THIS WEEK'S BIG IDEA\n[Your main insight, lesson, or story — 2-4 paragraphs]\n\n---\n\n✦ WHAT I'M READING / WATCHING / THINKING\n• [Resource 1] — [One sentence on why it's worth their time]\n• [Resource 2] — [One sentence on why it's worth their time]\n• [Resource 3] — [One sentence on why it's worth their time]\n\n---\n\n✦ ONE QUESTION FOR YOU\n[A single, thoughtful question to invite replies and build community]\n\n---\n\nTill next week,\n[Your name]\n\nP.S. [A short, useful or interesting postscript — often the most read part]`,
+      saves: 531, rating: 5.0, premium: false
+    },
+    {
+      id: 'c5', name: 'The Viral TikTok Script',
+      desc: 'A proven 3-act script structure for TikTok videos under 60 seconds.',
+      category: 'social', platform: 'tt', type: 'curated',
+      content: `[0-3 sec] HOOK:\n"[Bold statement, question, or visual action that demands attention]"\n\n[3-15 sec] SETUP:\n"[Establish the problem, tension, or context. Why should they care?]"\n\n[15-45 sec] PAYOFF:\n"[Deliver the value, story, or reveal. Be specific. Show don't tell.]"\n\n[45-60 sec] CTA:\n"[Tell them what to do next — follow, comment, save, share]\n[Tease what's coming next if they stay on your page]"`,
+      saves: 847, rating: 4.9, premium: false
+    },
+    {
+      id: 'c6', name: 'The Substack Growth Essay',
+      desc: 'A persuasive essay format designed to grow your Substack through shares and recommendations.',
+      category: 'written', platform: 'substack', type: 'curated',
+      content: `# [Title: A Contrarian Take or Bold Prediction]\n\n*[One sentence subtitle that expands the promise]*\n\n---\n\n[Open with a provocative statement or personal admission]\n\n[Paragraph 2: Establish credibility and context — why you of all people are saying this]\n\n[Paragraph 3: The core argument. State it clearly and boldly.]\n\n[Paragraph 4-6: Evidence, examples, stories that back up your claim]\n\n[Paragraph 7: The nuance — acknowledge what you might be wrong about]\n\n[Paragraph 8: What this means for the reader practically]\n\n---\n\n*If this resonated, consider sharing it with someone who needs to hear it.*\n\n*And if you're not subscribed yet — [subscribe link] — I write about [topic] every [frequency].*`,
+      saves: 163, rating: 4.6, premium: false
+    },
+    {
+      id: 'c7', name: 'The Authority Thread',
+      desc: 'Transform your expertise into a high-saving Instagram carousel that positions you as the go-to in your niche.',
+      category: 'captions', platform: 'ig', type: 'curated', premium: true,
+      content: `Slide 1 (Hook):\n[Bold claim or number-driven promise]\n"[X] things I wish I knew about [topic] sooner →"\n\nSlide 2-8 (Value slides):\nPoint [#]: [Short punchy title]\n[2-3 sentences of genuine insight]\n\nSlide 9 (Social proof):\n"[Result or transformation this knowledge enabled]"\n\nSlide 10 (CTA):\nSave this for later.\nFollow for more on [topic].\nDM me "[keyword]" for [lead magnet].`,
+      saves: 1204, rating: 5.0
+    },
+    {
+      id: 'c8', name: 'The Opinion Piece Framework',
+      desc: 'A structured approach to writing compelling opinion pieces that spark conversation and shares.',
+      category: 'outlines', platform: 'blog', type: 'curated', premium: true,
+      content: `# [Unpopular Opinion: Your Controversial Take]\n\n## The Setup\n[What everyone believes]\n[Why you used to believe it too]\n\n## The Turning Point\n[The moment or evidence that changed your mind]\n\n## The Argument\n[Your position, stated plainly]\n[Three supporting points with evidence]\n\n## Addressing the Critics\n[Who disagrees and why their concern is valid]\n[Why you still hold your position]\n\n## The Call to Reconsider\n[What would change your mind]\n[What you want the reader to sit with]`,
+      saves: 389, rating: 4.8
+    }
+  ];
+
+  let userTemplates = JSON.parse(localStorage.getItem('serenex_templates') || '[]');
+  let savedIds = JSON.parse(localStorage.getItem('serenex_saved_tpls') || '[]');
+  let currentCategory = 'all';
+  let currentView = 'grid';
+  let searchQuery = '';
+  let shareEnabled = false;
+
+  function allTemplates() {
+    return [...curatedTemplates, ...userTemplates];
+  }
+
+  function getFiltered() {
+    return allTemplates().filter(t => {
+      const matchCat = currentCategory === 'all' ? true
+        : currentCategory === 'community' ? t.type === 'community'
+        : currentCategory === 'saved' ? savedIds.includes(t.id)
+        : t.category === currentCategory;
+      const matchSearch = searchQuery === '' ? true
+        : t.name.toLowerCase().includes(searchQuery) || t.desc.toLowerCase().includes(searchQuery);
+      return matchCat && matchSearch;
+    });
+  }
+
+  function setCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function filterTemplates(q) {
+    searchQuery = q.toLowerCase();
+    render();
+  }
+
+  function switchView(view, btn) {
+    currentView = view;
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function toggleSave(id, btn) {
+    if (savedIds.includes(id)) {
+      savedIds = savedIds.filter(s => s !== id);
+      btn.classList.remove('saved');
+      btn.textContent = '♡ Save';
+    } else {
+      savedIds.push(id);
+      btn.classList.add('saved');
+      btn.textContent = '♥ Saved';
+    }
+    localStorage.setItem('serenex_saved_tpls', JSON.stringify(savedIds));
+  }
+
+  function openUseModal(id) {
+    const t = allTemplates().find(t => t.id === id);
+    if (!t) return;
+    if (t.premium) { openUpgradeModal(); return; }
+    document.getElementById('useModalTitle').textContent = t.name;
+    document.getElementById('useTemplateText').textContent = t.content;
+    document.getElementById('useModalOverlay').classList.add('open');
+  }
+
+  function closeUseModal() { document.getElementById('useModalOverlay').classList.remove('open'); }
+
+  function copyTemplate() {
+    const text = document.getElementById('useTemplateText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy to Clipboard', 2000);
+    });
+  }
+
+  function openUpgradeModal() { document.getElementById('upgradeModalOverlay').classList.add('open'); }
+  function closeUpgradeModal() { document.getElementById('upgradeModalOverlay').classList.remove('open'); }
+
+  function openCreateModal() { document.getElementById('createModalOverlay').classList.add('open'); }
+  function closeCreateModal() {
+    document.getElementById('createModalOverlay').classList.remove('open');
+    document.getElementById('tplName').value = '';
+    document.getElementById('tplDesc').value = '';
+    document.getElementById('tplContent').value = '';
+    shareEnabled = false;
+    document.getElementById('shareToggle').classList.remove('on');
+  }
+
+  function toggleShare() {
+    shareEnabled = !shareEnabled;
+    document.getElementById('shareToggle').classList.toggle('on', shareEnabled);
+  }
+
+  function saveTemplate() {
+    const name = document.getElementById('tplName').value.trim();
+    if (!name) { document.getElementById('tplName').focus(); return; }
+    const tpl = {
+      id: 'u' + Date.now(),
+      name,
+      desc: document.getElementById('tplDesc').value,
+      category: document.getElementById('tplCategory').value,
+      platform: document.getElementById('tplPlatform').value,
+      content: document.getElementById('tplContent').value,
+      type: shareEnabled ? 'community' : 'personal',
+      saves: shareEnabled ? 0 : null,
+      rating: shareEnabled ? null : null,
+      premium: false,
+      author: 'You'
+    };
+    userTemplates.push(tpl);
+    localStorage.setItem('serenex_templates', JSON.stringify(userTemplates));
+    closeCreateModal();
+    render();
+  }
+
+  function renderCard(t, idx) {
+    const isSaved = savedIds.includes(t.id);
+    return `
+      <div class="template-card ${t.premium ? 'premium' : ''}" onclick="openUseModal('${t.id}')">
+        ${t.premium ? `<div class="lock-overlay"><div class="lock-icon">✦</div><div class="lock-text">Pro Template</div><div class="lock-sub">Upgrade to unlock</div></div>` : ''}
+        <div class="card-top">
+          <div class="card-badges">
+            <span class="badge ${t.platform}">${{tt:'TikTok',ig:'Instagram',substack:'Substack',medium:'Medium',blog:'Blog',newsletter:'Newsletter'}[t.platform]||t.platform}</span>
+            <span class="badge ${t.type === 'community' ? 'community' : 'curated'}">${t.type === 'community' ? 'Community' : t.author ? 'Yours' : 'Curated'}</span>
+          </div>
+          ${t.premium ? `<div class="premium-badge">✦ Pro</div>` : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${t.name}</div>
+          <div class="card-desc">${t.desc}</div>
+          <div class="card-preview">${t.content}</div>
+        </div>
+        <div class="card-footer">
+          <div class="card-meta">
+            ${t.saves !== null ? `<span class="card-saves">♥ ${t.saves}</span>` : ''}
+            ${t.rating ? `<span class="card-rating">${'★'.repeat(Math.round(t.rating))} ${t.rating}</span>` : ''}
+          </div>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button class="btn-save-tpl ${isSaved ? 'saved' : ''}" onclick="toggleSave('${t.id}', this)">${isSaved ? '♥ Saved' : '♡ Save'}</button>
+            <button class="btn-use" onclick="openUseModal('${t.id}')">${t.premium ? '🔒 Pro' : 'Use'}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderListItem(t, idx) {
+    const isSaved = savedIds.includes(t.id);
+    const platLabel = {tt:'TikTok',ig:'IG',substack:'Substack',medium:'Medium',blog:'Blog',newsletter:'Newsletter'}[t.platform]||t.platform;
+    return `
+      <div class="list-item ${t.premium ? 'premium' : ''}" onclick="openUseModal('${t.id}')">
+        <div class="list-num">${String(idx+1).padStart(2,'0')}</div>
+        <div class="list-info">
+          <div class="list-title">${t.name}${t.premium ? ' ✦' : ''}</div>
+        </div>
+        <div class="list-badges">
+          <span class="badge ${t.platform}" style="font-size:9px">${platLabel}</span>
+        </div>
+        <div class="list-desc">${t.desc}</div>
+        <div class="list-meta" onclick="event.stopPropagation()">
+          ${t.saves !== null ? `<span style="font-size:11px;color:var(--muted)">♥ ${t.saves}</span>` : ''}
+          ${t.rating ? `<span style="font-size:11px;color:var(--gold)">${t.rating}</span>` : ''}
+          <button class="btn-save-tpl ${isSaved ? 'saved' : ''}" onclick="toggleSave('${t.id}', this)" style="padding:4px 10px">${isSaved ? '♥' : '♡'}</button>
+          <button class="btn-use" onclick="openUseModal('${t.id}')" style="padding:4px 12px">${t.premium ? '🔒' : 'Use'}</button>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    const filtered = getFiltered();
+    const container = document.getElementById('templatesContainer');
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">◌</div><div class="empty-text">No templates found</div></div>`;
+      return;
+    }
+
+    if (currentView === 'grid') {
+      // Group by category for "all" view
+      if (currentCategory === 'all') {
+        const groups = {};
+        filtered.forEach(t => {
+          const g = t.category;
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(t);
+        });
+        const catNames = { hooks: 'Hooks & Openers', captions: 'Captions', outlines: 'Article Outlines', newsletters: 'Newsletters', social: 'Social Content', written: 'Written Content' };
+        container.innerHTML = Object.entries(groups).map(([cat, items]) => `
+          <div class="section-header">
+            <div class="section-title-small">${catNames[cat] || cat}</div>
+            <div class="section-count">${items.length} template${items.length !== 1 ? 's' : ''}</div>
+          </div>
+          <div class="templates-grid">${items.map((t,i) => renderCard(t,i)).join('')}</div>
+        `).join('');
+      } else {
+        container.innerHTML = `<div class="templates-grid">${filtered.map((t,i) => renderCard(t,i)).join('')}</div>`;
+      }
+    } else {
+      container.innerHTML = `<div class="templates-list" style="display:block">${filtered.map((t,i) => renderListItem(t,i)).join('')}</div>`;
+    }
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+
+  [document.getElementById('useModalOverlay'), document.getElementById('createModalOverlay'), document.getElementById('upgradeModalOverlay')].forEach(el => {
+    el.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+  });
+
+  render();
+</script>
+</body>
+</html>
